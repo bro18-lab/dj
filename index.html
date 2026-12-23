@@ -1,452 +1,2510 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="bn">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101522">
-  <title>Sajeeb RUN — Online Code Studio</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
-  <style>
-*{box-sizing:border-box}
-:root{--bg:#0d1220;--panel:#151d2d;--panel2:#111827;--line:#273247;--text:#e8edf7;--muted:#8793a8;--cyan:#62e6d2;--blue:#6f91ff;--purple:#9a86ff}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-body{min-height:100vh}
-button,select{font:inherit}
-button{cursor:pointer}
-.topbar{height:72px;background:#111827;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px}
-.brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none;font-size:16px;font-weight:800;letter-spacing:1.2px}
-.brand b{color:var(--cyan)}
-.brand small{display:block;font-size:8px;letter-spacing:2px;color:var(--muted);font-weight:600;margin-top:3px}
-.brand-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#2bdfc3,#6c8cff);color:#0b1420;font-weight:900;font-size:16px}
-.top-actions{display:flex;align-items:center;gap:13px}.status-dot,.live-dot{width:8px;height:8px;border-radius:50%;background:#46d6a5;display:inline-block;box-shadow:0 0 10px #46d6a566}.status-label{font-size:10px;letter-spacing:1.5px;color:#91a1b7;font-weight:700}
-.icon-btn,.subtle-btn,.mini-btn{background:transparent;color:#aab6ca;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px}.icon-btn:hover,.subtle-btn:hover,.mini-btn:hover{color:white;border-color:#63718a}
-.run-btn{border:0;border-radius:9px;background:linear-gradient(110deg,#36d9bd,#7b91ff);color:#08131e;padding:10px 18px;font-weight:800;font-size:13px;box-shadow:0 5px 20px #46d6c52b}.run-btn:hover{filter:brightness(1.08)}.run-btn:disabled{opacity:.55;cursor:wait}
-.app-shell{max-width:1800px;margin:auto;padding:18px 22px 10px}
-.toolbar{height:58px;display:flex;align-items:center;gap:20px;padding:0 15px;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0}
-.mode-wrap{display:flex;align-items:center;gap:10px}.mode-wrap label{font-size:9px;letter-spacing:1.4px;color:var(--muted);font-weight:800}
-select{background:#202b40;color:var(--text);border:1px solid #35435b;border-radius:7px;padding:7px 28px 7px 10px;font-size:12px;outline:none}
-.file-tabs{display:flex;align-self:stretch;align-items:end;gap:4px}.file-tab{height:40px;padding:0 15px;background:transparent;border:0;border-bottom:2px solid transparent;color:#9aa7bb;font-size:12px}.file-tab.active{color:var(--cyan);border-bottom-color:var(--cyan);background:#1a2638}
-.toolbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}.run-time{font-size:11px;color:#9aa7bb;font-variant-numeric:tabular-nums}
-.workspace{height:min(76vh,850px);min-height:480px;display:grid;grid-template-columns:minmax(280px,1fr) 7px minmax(280px,1fr);background:var(--panel);border:1px solid var(--line);border-radius:0 0 12px 12px;overflow:hidden}
-.editor-panel,.preview-panel{min-width:0;display:flex;flex-direction:column;background:#101827}
-.panel-heading{height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#182235;border-bottom:1px solid var(--line);font-size:12px}
-.panel-heading>div:first-child{display:flex;align-items:center;gap:9px}.panel-heading b{font-size:12px}.muted{color:var(--muted);font-size:10px}
-.editor-tools{display:flex;gap:6px}.mini-btn{padding:5px 9px;font-size:10px}
-.editor-host{flex:1;min-height:0;overflow:hidden}.editor-host textarea{width:100%;height:100%;resize:none;background:#101827;color:#e4eaf5;border:0;outline:0;padding:18px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
-.CodeMirror{height:100%;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;background:#101827;color:#e4eaf5;padding-top:10px}.CodeMirror-gutters{background:#101827;border-right:1px solid #253148}.CodeMirror-linenumber{color:#53617a}.CodeMirror-cursor{border-left:1px solid #e8edf7}
-.editor-footer,.preview-footer{height:29px;flex:0 0 29px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;background:#182235;border-top:1px solid var(--line);font-size:9px;letter-spacing:.5px;color:#8290a7}.editor-footer i,.bottom-note i{font-style:normal;color:#4b5b73;margin:0 5px}
-.splitter{background:#26334a;cursor:col-resize;position:relative;z-index:2}.splitter:after{content:"";position:absolute;left:2px;right:2px;top:45%;height:48px;border-radius:5px;background:linear-gradient(#71809a,#71809a) center/2px 24px no-repeat}.splitter:hover{background:#4e7e91}
-.preview-stage{flex:1;min-height:0;background:#f4f6fa;position:relative;overflow:hidden}.preview-stage iframe{width:100%;height:100%;border:0;background:white;display:block}.preview-icon{color:var(--cyan);font-size:16px}.preview-footer{background:#182235}.terminal{height:100%;overflow:auto;background:#0b1019;color:#d7e4f2;padding:0 16px 20px;font:13px/1.6 ui-monospace,Consolas,monospace}.terminal-top{height:40px;display:flex;align-items:center;justify-content:space-between;color:#6fe0ca;font-size:10px;letter-spacing:1px;border-bottom:1px solid #263247}.terminal-top button{background:none;border:0;color:#91a1b7;font-size:11px}.terminal pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0}.hidden{display:none!important}
-.bottom-note{display:flex;justify-content:space-between;padding:13px 3px;color:#65738a;font-size:10px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#26354a;border:1px solid #42536d;color:white;border-radius:9px;padding:10px 15px;font-size:12px;transition:.2s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
-body.vertical-layout .workspace{grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) 7px minmax(220px,1fr)}
-body.vertical-layout .splitter{cursor:row-resize}body.vertical-layout .splitter:after{top:2px;bottom:2px;left:45%;right:auto;width:48px;height:auto;background:linear-gradient(90deg,#71809a,#71809a) center/24px 2px no-repeat}
-@media(max-width:760px){
- .topbar{height:62px;padding:0 13px}.brand{font-size:14px}.brand-mark{width:34px;height:34px}.status-label,.icon-btn span{display:none}.top-actions{gap:8px}.run-btn{padding:9px 12px}
- .app-shell{padding:10px 8px}.toolbar{height:auto;min-height:58px;padding:9px;gap:10px;flex-wrap:wrap}.mode-wrap{gap:6px}.mode-wrap label{display:none}.toolbar-right{gap:6px}.run-time{font-size:9px}.subtle-btn{padding:7px}
- .file-tab{height:34px;padding:0 9px;font-size:10px}.workspace{height:calc(100dvh - 205px);min-height:510px;grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) 7px minmax(220px,1fr)}
- .splitter{cursor:row-resize}.splitter:after{top:2px;bottom:2px;left:45%;right:auto;width:48px;height:auto;background:linear-gradient(90deg,#71809a,#71809a) center/24px 2px no-repeat}
- .panel-heading{height:42px;flex-basis:42px;padding:0 9px}.muted{display:none}.mini-btn{padding:5px 7px}.bottom-note{font-size:9px}
- body.horizontal-layout .workspace{grid-template-columns:minmax(180px,1fr) 7px minmax(180px,1fr);grid-template-rows:1fr;height:calc(100dvh - 205px)}
- body.horizontal-layout .splitter{cursor:col-resize}body.horizontal-layout .splitter:after{top:45%;bottom:auto;left:2px;right:2px;width:auto;height:48px;background:linear-gradient(#71809a,#71809a) center/2px 24px no-repeat}
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SKS Custom Sharpi Pro - Royal Pandel Concert</title>
+    <link rel="icon" type="image/jpeg" href="https://i.pinimg.com/736x/d5/bf/39/d5bf399f4a438eea23839285d4848b2f.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Poppins:wght@400;600;700&display=swap">
+    <style>
+        :root {
+            --gate-gold: #fbbf24;
+            --rim-color: rgba(251, 191, 36, 0.85);
+        }
 
-  </style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%; height: 100dvh;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+            color: #fff;
+            background: #140f19;
+            user-select: none;
+        }
+
+        /* Layer 1: Party Venue Back Wall (with X cross-truss) + Tiled Floor + Focus Spots + Dense Beams */
+        #bg-canvas {
+            position: fixed;
+            inset: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 6;
+        }
+
+        /* Layer 2: Hollow Ornate Royal Temple Pandel + Floating 3D "DJ" Statue */
+        .stage-shell {
+            position: fixed;
+            inset: 0; bottom: 132px;
+            display: flex; align-items: center; justify-content: center;
+            pointer-events: none; z-index: 12;
+        }
+
+        .gate-box {
+            position: relative;
+            width: min(94vw, 960px);
+            height: min(64vh, 480px);
+            margin-top: 6px;
+            background: transparent;
+        }
+
+        .pandel-svg {
+            position: absolute;
+            inset: 0; width: 100%; height: 100%;
+            overflow: visible; pointer-events: none; z-index: 2;
+            filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.8));
+        }
+
+        .statue-wrap {
+            position: absolute;
+            inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            padding-top: 34px;
+            background: transparent; z-index: 15;
+        }
+
+        .dj-statue {
+            font-family: 'Cinzel Decorative', serif;
+            font-weight: 900;
+            font-size: clamp(3.8rem, 12.5vw, 8.8rem);
+            line-height: 1.25;
+            letter-spacing: 0.08em;
+            margin: 0; padding: 0 0.2em;
+            color: #fef3c7;
+            text-shadow:
+                0 1px 0 #d97706,
+                0 2px 0 #b45309,
+                0 3px 0 #92400e,
+                0 4px 0 #78350f,
+                0 5px 0 #5c280a,
+                0 6px 0 #451a03,
+                0 8px 14px rgba(0, 0, 0, 0.92),
+                0 0 28px var(--rim-color);
+            transform-origin: center center;
+            will-change: transform;
+        }
+
+        /* Layer 3: 9 Bright Fixture Heads & Lens Flares */
+        #fg-canvas {
+            position: fixed;
+            inset: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 22;
+        }
+
+        /* Floating Music Button */
+        .music-nav {
+            position: fixed; top: 14px; left: 14px; z-index: 520;
+            display: flex; align-items: center; gap: 10px;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+        }
+        .music-nav.is-hidden { transform: scale(0); opacity: 0; pointer-events: none; }
+        .music-logo {
+            width: 48px; height: 48px;
+            background: linear-gradient(145deg, #2a1808, #0f0904);
+            border: 2px solid var(--gate-gold); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 0 16px rgba(251, 191, 36, 0.45);
+        }
+        .sync-badge {
+            font-size: 10px; font-weight: 700; letter-spacing: 0.6px;
+            padding: 5px 10px; border-radius: 999px;
+            background: rgba(14, 10, 6, 0.88);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: #fef3c7; display: flex; align-items: center; gap: 6px;
+            text-transform: uppercase; pointer-events: none;
+        }
+        .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b; }
+        .sync-dot.live { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+        .sync-dot.smart { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+
+        /* Panels */
+        .side-panel {
+            position: fixed;
+            background: rgba(15, 11, 14, 0.97);
+            border: 2px solid var(--gate-gold);
+            padding: 15px; z-index: 500;
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.94);
+            border-radius: 20px;
+            max-height: calc(100dvh - 28px);
+            overflow-y: auto;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, visibility 0.22s;
+        }
+        #music-panel {
+            left: 14px; top: 14px; width: min(334px, calc(100vw - 28px));
+            transform-origin: 24px 24px;
+            transform: scale(0.08); opacity: 0; visibility: hidden; pointer-events: none;
+        }
+        #music-panel.open { transform: scale(1); opacity: 1; visibility: visible; pointer-events: auto; }
+
+        #custom-panel {
+            right: 4%; bottom: 140px; width: 256px;
+            transform-origin: bottom right;
+            transform: scale(0.15); opacity: 0; visibility: hidden; pointer-events: none;
+        }
+        #custom-panel.open { transform: scale(1); opacity: 1; visibility: visible; pointer-events: auto; }
+
+        #player-container {
+            width: 100%; aspect-ratio: 16/9; background: #000;
+            border-radius: 10px; overflow: hidden; margin-bottom: 10px; border: 1px solid #3f3224;
+        }
+        .meter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+        .meter-bar { height: 7px; background: #27272a; width: 100%; border-radius: 4px; overflow: hidden; margin-top: 3px; }
+        .meter-fill { height: 100%; width: 0%; border-radius: 4px; }
+
+        /* Remote Deck */
+        .remote-gui {
+            position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+            width: min(96vw, 1020px);
+            background: linear-gradient(155deg, rgba(18, 13, 16, 0.96), rgba(9, 7, 10, 0.98));
+            border: 2px solid #3f3224; border-top: 3px solid var(--gate-gold);
+            border-radius: 22px; padding: 10px 14px;
+            display: grid; grid-template-columns: 1.2fr 1.05fr 1.18fr 0.95fr;
+            gap: 12px; z-index: 120;
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.92);
+            align-items: center;
+        }
+        .ctrl-col { display: flex; flex-direction: column; gap: 5px; align-items: center; }
+        .ctrl-label { font-size: 9px; color: #c2b29c; text-transform: uppercase; letter-spacing: 0.9px; font-weight: 700; }
+
+        .btn-chip {
+            background: #1c1917; border: 1px solid #44403c; color: #a8a29e;
+            border-radius: 8px; padding: 5px 4px; font-size: 9px; font-weight: 700;
+            cursor: pointer; text-align: center;
+        }
+        .btn-chip.active { background: rgba(251, 191, 36, 0.22); color: #fef08a; border-color: #fbbf24; }
+        .btn-chip.danger.active { background: rgba(244, 63, 94, 0.25); color: #fda4af; border-color: #f43f5e; }
+
+        .unit-dots { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; width: 100%; }
+        .u-dot {
+            background: #1c1917; border: 1px solid #44403c; color: #78716c;
+            border-radius: 6px; font-size: 9px; font-weight: 700; padding: 3px 0; cursor: pointer;
+        }
+        .u-dot.active { background: rgba(251, 191, 36, 0.28); border-color: #fbbf24; color: #fef08a; }
+
+        .joy-row { display: flex; align-items: center; gap: 10px; width: 100%; justify-content: center; }
+        .joystick-pad {
+            position: relative; width: 78px; height: 78px; flex: 0 0 78px;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, rgba(251, 191, 36, 0.16) 0%, rgba(14, 10, 12, 0.96) 74%);
+            border: 2px solid #78350f; touch-action: none; cursor: grab;
+        }
+        .joystick-pad::before, .joystick-pad::after { content: ''; position: absolute; background: rgba(251, 191, 36, 0.24); pointer-events: none; }
+        .joystick-pad::before { left: 50%; top: 8px; bottom: 8px; width: 1px; transform: translateX(-50%); }
+        .joystick-pad::after { top: 50%; left: 8px; right: 8px; height: 1px; transform: translateY(-50%); }
+        .joystick-knob {
+            position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; border-radius: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle at 35% 30%, #fef08a 0%, #f59e0b 55%, #78350f 100%);
+            border: 2px solid #fffbeb; pointer-events: none;
+        }
+
+        .sliders-mini { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 88px; }
+        .slider-row { display: grid; grid-template-columns: 34px 1fr; gap: 5px; align-items: center; width: 100%; font-size: 8px; color: #a8a29e; text-transform: uppercase; font-weight: 700; }
+        input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; background: #292524; border-radius: 99px; cursor: pointer; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #fbbf24; border: 2px solid #fff7d6; }
+
+        /* Top-right MANUAL toggle button inside Colors column */
+        .colors-head {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .manual-switch-btn {
+            position: absolute;
+            right: 0;
+            top: -3px;
+            background: rgba(251, 191, 36, 0.16);
+            border: 1px solid #fbbf24;
+            color: #fef08a;
+            border-radius: 6px;
+            padding: 2px 7px;
+            font-size: 8px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .manual-switch-btn:hover { background: rgba(251, 191, 36, 0.3); }
+
+        /* 9-Joystick Manual Overlay Deck (covers the default Remote Deck!) */
+        #manual-deck {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.95);
+            width: min(96vw, 1020px);
+            background: linear-gradient(155deg, rgba(16, 11, 15, 0.99), rgba(8, 6, 9, 0.99));
+            border: 2px solid #3f3224;
+            border-top: 3px solid var(--gate-gold);
+            border-radius: 22px;
+            padding: 10px 12px 12px;
+            z-index: 160;
+            box-shadow: 0 20px 54px rgba(0, 0, 0, 0.96);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
+        }
+        #manual-deck.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateX(-50%) scale(1);
+        }
+        .manual-deck-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .manual-close-btn {
+            background: rgba(244, 63, 94, 0.22);
+            border: 1px solid #f43f5e;
+            color: #fecdd3;
+            border-radius: 8px;
+            width: 28px;
+            height: 24px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .manual-9-grid {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 8px;
+            align-items: center;
+        }
+        .mini-joy-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .mini-color-strip {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 3px;
+            max-width: 72px;
+        }
+        .mini-c-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            cursor: pointer;
+            padding: 0;
+            flex: 0 0 10px;
+        }
+        .mini-c-dot:active { transform: scale(1.25); }
+        .mini-c-custom {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 7px;
+            font-weight: 800;
+            color: #fef08a;
+            background: #1c1917;
+            border: 1px solid rgba(251, 191, 36, 0.65);
+            border-radius: 4px;
+            padding: 0 4px;
+            height: 11px;
+            line-height: 1;
+            cursor: pointer;
+            overflow: hidden;
+            text-transform: uppercase;
+        }
+        .mini-c-custom input[type="color"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        .mini-joy-label {
+            font-size: 8px;
+            font-weight: 700;
+            color: #e7e5e4;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .mini-joy-pad {
+            position: relative;
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            background: radial-gradient(circle at center, rgba(251, 191, 36, 0.16) 0%, rgba(14, 10, 12, 0.96) 74%);
+            border: 1.5px solid #78350f;
+            touch-action: none;
+            cursor: grab;
+        }
+        .mini-joy-pad::before, .mini-joy-pad::after {
+            content: '';
+            position: absolute;
+            background: rgba(251, 191, 36, 0.22);
+            pointer-events: none;
+        }
+        .mini-joy-pad::before { left: 50%; top: 7px; bottom: 7px; width: 1px; transform: translateX(-50%); }
+        .mini-joy-pad::after { top: 50%; left: 7px; right: 7px; height: 1px; transform: translateY(-50%); }
+        .mini-joy-knob {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle at 35% 30%, #fef08a 0%, #f59e0b 55%, #78350f 100%);
+            border: 1.5px solid #fffbeb;
+            pointer-events: none;
+        }
+
+        @media (max-width: 820px) {
+            .manual-9-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+            .mini-joy-pad { width: 54px; height: 54px; }
+            .mini-joy-knob { width: 15px; height: 15px; }
+            .stage-shell { bottom: 214px; }
+            .gate-box { width: 96vw; height: 48vh; }
+            .dj-statue { font-size: clamp(3.1rem, 15vw, 5.2rem); }
+            .remote-gui { grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 10px; bottom: 8px; border-radius: 18px; }
+            .joystick-pad { width: 66px; height: 66px; flex: 0 0 66px; }
+            .sync-badge { display: none; }
+        }
+    </style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="Sajeeb RUN home">
-      <span class="brand-mark">&lt;/&gt;</span>
-      <span>SAJEEB <b>RUN</b><small>ONLINE CODE STUDIO</small></span>
-    </a>
-    <div class="top-actions">
-      <span class="status-dot"></span><span class="status-label">READY</span>
-      <button class="icon-btn" id="resetBtn" title="Reset current editor">↺ <span>Reset</span></button>
-      <button class="run-btn" id="runBtn"><span>▶</span> Run Code</button>
+    <!-- Layer 1: Concert Venue Back Wall (X cross-truss) + Perspective Tiled Party Floor + Dense Beams + Focus Spots -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Floating Music Button -->
+    <div class="music-nav" id="music-nav">
+        <div onclick="openMusicPanel()" class="music-logo" title="Open Music & Live Audio">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+        </div>
+        <div class="sync-badge">
+            <span id="sync-dot" class="sync-dot"></span>
+            <span id="sync-mode-label">Ready</span>
+        </div>
     </div>
-  </header>
 
-  <main class="app-shell">
-    <section class="toolbar">
-      <div class="mode-wrap">
-        <label for="modeSelect">WORKSPACE</label>
-        <select id="modeSelect">
-          <option value="web">HTML + CSS</option>
-          <option value="c">C PROGRAM</option>
-        </select>
-      </div>
-      <div class="file-tabs" id="webTabs">
-        <button class="file-tab active" data-file="html">▤ index.html</button>
-        <button class="file-tab" data-file="css">▧ style.css</button>
-      </div>
-      <div class="toolbar-right">
-        <span class="run-time" id="runTime">Not run yet</span>
-        <button class="subtle-btn" id="layoutBtn" title="Switch preview layout">⇄ Layout</button>
-      </div>
-    </section>
+    <!-- Layer 2: Hollow Royal Temple Pandel Arch + Pure Floating 3D "DJ" Statue -->
+    <div class="stage-shell">
+        <div class="gate-box" id="gate-box">
+            <svg class="pandel-svg" viewBox="0 0 1000 500" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="goldMain" x1="0" y1="0" x2="1000" y2="500" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#451a03"/>
+                        <stop offset="22%" stop-color="#f59e0b"/>
+                        <stop offset="50%" stop-color="#fef08a"/>
+                        <stop offset="78%" stop-color="#b45309"/>
+                        <stop offset="100%" stop-color="#451a03"/>
+                    </linearGradient>
+                    <linearGradient id="goldPillar" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#2e0e03"/>
+                        <stop offset="25%" stop-color="#b45309"/>
+                        <stop offset="50%" stop-color="#fef08a"/>
+                        <stop offset="78%" stop-color="#92400e"/>
+                        <stop offset="100%" stop-color="#240a02"/>
+                    </linearGradient>
+                    <linearGradient id="crimsonTrim" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#b91c1c"/>
+                        <stop offset="100%" stop-color="#450a0a"/>
+                    </linearGradient>
+                </defs>
+                <rect x="24" y="210" width="44" height="286" rx="4" fill="url(#goldPillar)" stroke="#fde68a" stroke-width="1.5"/>
+                <rect x="932" y="210" width="44" height="286" rx="4" fill="url(#goldPillar)" stroke="#fde68a" stroke-width="1.5"/>
+                <rect x="14" y="198" width="64" height="18" rx="4" fill="url(#goldMain)" stroke="#fef9c3" stroke-width="1.5"/>
+                <rect x="922" y="198" width="64" height="18" rx="4" fill="url(#goldMain)" stroke="#fef9c3" stroke-width="1.5"/>
+                <rect x="12" y="476" width="68" height="22" rx="4" fill="url(#goldMain)" stroke="#fef08a" stroke-width="1.5"/>
+                <rect x="920" y="476" width="68" height="22" rx="4" fill="url(#goldMain)" stroke="#fef08a" stroke-width="1.5"/>
+                <line x1="24" y1="290" x2="68" y2="290" stroke="#451a03" stroke-width="4"/>
+                <line x1="24" y1="380" x2="68" y2="380" stroke="#451a03" stroke-width="4"/>
+                <line x1="932" y1="290" x2="976" y2="290" stroke="#451a03" stroke-width="4"/>
+                <line x1="932" y1="380" x2="976" y2="380" stroke="#451a03" stroke-width="4"/>
+                <path d="M46 212 C 46 36, 954 36, 954 212" stroke="url(#goldMain)" stroke-width="28" stroke-linecap="round"/>
+                <path d="M46 212 C 46 52, 954 52, 954 212" stroke="url(#crimsonTrim)" stroke-width="10"/>
+                <path d="M58 214 C 58 64, 942 64, 942 214" stroke="#fef08a" stroke-width="3" stroke-dasharray="10 8"/>
+                <path d="M120 156 Q165 182 210 144 Q260 172 310 130 Q365 162 420 116 Q500 146 580 116 Q635 162 690 130 Q740 172 790 144 Q835 182 880 156" stroke="#fbbf24" stroke-width="3.5" fill="none"/>
+                <path d="M500 -4 L512 20 C524 22 532 30 532 42 C532 54 522 64 509 66 L524 80 H476 L491 66 C478 64 468 54 468 42 C468 30 476 22 488 20 Z" fill="url(#goldMain)" stroke="#fef9c3" stroke-width="2"/>
+                <circle cx="500" cy="40" r="9" fill="#dc2626" stroke="#fef08a" stroke-width="2"/>
+            </svg>
 
-    <section class="workspace" id="workspace">
-      <section class="editor-panel">
-        <div class="panel-heading">
-          <div><span class="live-dot"></span><b id="editorTitle">index.html</b><span class="muted" id="editorHint">HTML editor</span></div>
-          <div class="editor-tools">
-            <button class="mini-btn" id="copyBtn" title="Copy code">Copy</button>
-            <button class="mini-btn" id="downloadBtn" title="Download current file">Download</button>
-          </div>
+            <div class="statue-wrap">
+                <h1 class="dj-statue" id="dj-statue">DJ</h1>
+            </div>
         </div>
-        <div class="editor-host" id="webEditorHost">
-          <textarea id="webEditor" spellcheck="false"></textarea>
+    </div>
+
+    <!-- Layer 3: 9 Bright Frame-Mounted Sharpi Fixtures & Origin Flares -->
+    <canvas id="fg-canvas"></canvas>
+
+    <!-- Music & Real Audio Sync Panel -->
+    <div id="music-panel" class="side-panel">
+        <div class="flex justify-between items-center mb-3">
+            <h3 class="text-amber-400 font-bold text-xs tracking-widest uppercase">Music &amp; Live Beat Engine</h3>
+            <button onclick="closeMusicPanel()" class="text-white bg-zinc-800 hover:bg-zinc-700 rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer">✕</button>
         </div>
-        <div class="editor-host hidden" id="cEditorHost">
-          <textarea id="cEditor" spellcheck="false"></textarea>
+
+        <div id="player-container"><div id="yt-player-element"></div></div>
+        <audio id="local-audio" controls class="w-full mb-2 hidden" style="height:34px;"></audio>
+
+        <div class="space-y-2.5">
+            <div id="seek-controls" class="hidden">
+                <div class="flex justify-between text-[10px] text-zinc-400 mb-1">
+                    <span id="current-time">0:00</span>
+                    <span id="duration-time">0:00</span>
+                </div>
+                <input type="range" id="seek-bar" value="0" min="0" step="1">
+            </div>
+
+            <div class="flex gap-1.5">
+                <input type="text" id="yt-link" placeholder="Paste YouTube URL..." class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                <button onclick="loadYouTube()" class="bg-amber-500 text-black font-bold px-3 rounded-lg text-[11px] hover:bg-amber-400 cursor-pointer">PLAY</button>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-zinc-900/95 border border-amber-500/35 space-y-2">
+                <div class="flex justify-between items-center">
+                    <span class="text-[9px] text-amber-300 font-bold uppercase">Auto-Gain Audio Sync</span>
+                    <span id="bpm-display" class="text-[10px] font-bold text-amber-400">122 BPM</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button onclick="toggleMicAudio()" id="mic-audio-btn" class="bg-zinc-800 border border-zinc-600 text-zinc-100 py-2 px-2 rounded-lg text-[9px] font-bold cursor-pointer">🎙️ Mic Sync</button>
+                    <button onclick="toggleTabAudio()" id="tab-audio-btn" class="bg-zinc-800 border border-amber-500/40 text-amber-200 py-2 px-2 rounded-lg text-[9px] font-bold cursor-pointer">🎧 Tab Audio</button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <label class="bg-zinc-800 border border-zinc-600 text-zinc-100 py-2 px-2 rounded-lg text-[9px] font-bold text-center cursor-pointer">
+                        🎵 Local MP3
+                        <input type="file" id="local-audio-input" accept="audio/*" class="hidden">
+                    </label>
+                    <button onclick="toggleDemoBeat()" id="demo-btn" class="bg-zinc-800 border border-emerald-500/50 text-emerald-300 py-2 px-2 rounded-lg text-[9px] font-bold cursor-pointer">🧪 Test Beat</button>
+                </div>
+                <div class="slider-row">
+                    <span>Gain</span>
+                    <input type="range" id="sens-slider" min="0.6" max="3.0" step="0.1" value="1.6">
+                </div>
+                <div id="audio-feedback" class="text-[9px] text-amber-300/90 font-semibold leading-tight">
+                    গান সিঙ্ক করতে <b>Local MP3</b> / <b>Tab Audio</b> / <b>Mic Sync</b> দিন। <b>Test Beat</b> দিয়ে সরাসরি বিট চেক করুন।
+                </div>
+            </div>
+
+            <div class="p-2.5 bg-zinc-950/90 rounded-lg border border-zinc-800">
+                <div class="flex justify-between items-center">
+                    <span class="text-[9px] text-zinc-400 uppercase font-bold">Sig: <b id="sig-val" class="text-amber-300">0%</b> · Raw: <b id="raw-val" class="text-sky-300">0</b> · <b id="ctx-val" class="text-emerald-400 cursor-pointer" onclick="ensureAudioCtx()" title="Click to unlock audio">off</b></span>
+                    <span id="music-status" class="text-[10px] text-amber-400 font-bold">Idle</span>
+                </div>
+                <div class="meter-grid">
+                    <div>
+                        <span class="text-[8px] text-rose-400 uppercase font-bold">Bass <b id="bass-val">0%</b></span>
+                        <div class="meter-bar"><div id="bass-meter" class="meter-fill bg-rose-500"></div></div>
+                    </div>
+                    <div>
+                        <span class="text-[8px] text-amber-300 uppercase font-bold">Mid <b id="mid-val">0%</b></span>
+                        <div class="meter-bar"><div id="mid-meter" class="meter-fill bg-amber-400"></div></div>
+                    </div>
+                    <div>
+                        <span class="text-[8px] text-sky-400 uppercase font-bold">Treble <b id="treble-val">0%</b></span>
+                        <div class="meter-bar"><div id="treble-meter" class="meter-fill bg-sky-400"></div></div>
+                    </div>
+                </div>
+            </div>
+            <button onclick="openShortcutModal()" class="w-full bg-zinc-800 hover:bg-zinc-700 border border-amber-500/50 text-amber-300 font-bold py-2 rounded-xl text-[10px] tracking-wider cursor-pointer">⌨️ শর্টকাট ম্যানুয়াল (Keyboard Guide)</button>
         </div>
-        <div class="editor-footer">
-          <span id="languageLabel">HTML</span>
-          <span>UTF-8 <i>•</i> Spaces: 2</span>
+    </div>
+
+    <!-- Bengali Keyboard Shortcut Manual Modal (Complete Mouse-Free Guide) -->
+    <div id="shortcut-modal" class="side-panel" style="left:50%;top:50%;transform:translate(-50%,-50%) scale(0.9);width:min(480px,94vw);opacity:0;visibility:hidden;pointer-events:none;z-index:600;">
+        <div class="flex justify-between items-center mb-3">
+            <h3 class="text-amber-400 font-bold text-xs tracking-wider">⌨️ সম্পূর্ণ কিবোর্ড শর্টকাট গাইড (মাউস ছাড়াই কন্ট্রোল)</h3>
+            <button onclick="closeShortcutModal()" class="text-white bg-zinc-800 hover:bg-zinc-700 rounded-full w-7 h-7 flex items-center justify-center text-xs cursor-pointer">✕</button>
         </div>
-      </section>
+        <div style="display:flex;flex-direction:column;gap:4px;font-size:11px;line-height:1.4;color:#e7e5e4;max-height:68vh;overflow-y:auto;padding-right:4px;">
+            <div style="color:#fbbf24;font-weight:800;font-size:10px;margin-top:2px;">🔥 প্রধান ও সহজ শর্টকাট</div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">Space</b><span>STROBE (বিট স্ট্রোব চালু/বন্ধ)</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">Enter</b><span>CENTER FOCUS (DJ লেখায় ফোকাস)</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">D</b><span>DISCO BALL (OFF → 2 → ALL)</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">X</b><span>SWITCH PHASE (সিন/ফেজ পরিবর্তন)</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">A / S</b><span>AUTO / SYNC চালু বা বন্ধ</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">F</b><span>AREA পরিবর্তন (FULL → IN → OUT)</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">B</b><span>BLACKOUT (সব লাইট অফ/অন)</span></div>
 
-      <div class="splitter" id="splitter" role="separator" aria-label="Resize editor and preview" tabindex="0"></div>
+            <div style="color:#fbbf24;font-weight:800;font-size:10px;margin-top:6px;">🎯 লাইট সিলেকশন ও 3D মুভমেন্ট</div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">1 – 9</b><span>একক শার্পি লাইট সিলেক্ট/টগল</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">0</b><span>ALL — সব ৯টি লাইট সিলেক্ট</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">T / L / R</b><span>TOP 5 / LEFT 2 / RIGHT 2 গ্রুপ</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">↑ ↓ ← →</b><span>সিলেক্ট করা লাইটগুলো 3D-তে ঘোরানো</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">Shift + Arrow</b><span>দ্রুত (২×) 3D মুভমেন্ট</span></div>
 
-      <section class="preview-panel">
-        <div class="panel-heading preview-heading">
-          <div><span class="preview-icon">◉</span><b id="previewTitle">Live Preview</b><span class="muted" id="previewSubtitle">Your page appears here</span></div>
-          <div class="editor-tools">
-            <button class="mini-btn" id="refreshBtn">↻ Refresh</button>
-            <button class="mini-btn" id="popoutBtn">↗ Open</button>
-          </div>
+            <div style="color:#fbbf24;font-weight:800;font-size:10px;margin-top:6px;">🎨 কালার কন্ট্রোল</div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">K</b><span>৮০/২০ অটো কালার চালু/বন্ধ</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">Q / W / E / U / G</b><span>সোনালি / সায়ান / লাল / বেগুনি / সবুজ</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">Y</b><span>পরবর্তী কালার সাইকেল (সব রঙ)</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">V</b><span>Custom Color প্যানেল ওপেন/ক্লোজ</span></div>
+
+            <div style="color:#fbbf24;font-weight:800;font-size:10px;margin-top:6px;">🎚️ স্লাইডার (আলো, গতি, প্রস্থ ও গেইন)</div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">[ / ]</b><span>উজ্জ্বলতা (Brightness) কমানো/বাড়ানো</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">- / =</b><span>গতি (Speed) কমানো/বাড়ানো</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">, / .</b><span>বিমের প্রস্থ (Width) কমানো/বাড়ানো</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">Shift + - / =</b><span>অডিও Gain কমানো/বাড়ানো</span></div>
+
+            <div style="color:#fbbf24;font-weight:800;font-size:10px;margin-top:6px;">🎵 মিউজিক ও প্যানেল</div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">I / O / J</b><span>Mic Sync / Tab Audio / Local MP3</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">N</b><span>Test Beat চালু/বন্ধ</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">Z</b><span>Local MP3 Play / Pause</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">M</b><span>MANUAL ৯-জয়স্টিক প্যানেল ওপেন/ক্লোজ</span></div>
+            <div style="display:flex;justify-content:space-between;border-bottom:1px solid #292524;padding:2px 0;"><b class="text-amber-300">P / H / ?</b><span>মিউজিক প্যানেল / শর্টকাট গাইড</span></div>
+            <div style="display:flex;justify-content:space-between;padding:2px 0;"><b class="text-amber-300">Esc</b><span>যেকোনো খোলা প্যানেল বন্ধ করা</span></div>
         </div>
-        <div class="preview-stage" id="previewStage">
-          <iframe id="webPreview" title="HTML live preview" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-presentation"></iframe>
-          <div id="cOutput" class="terminal hidden">
-            <div class="terminal-top"><span>● OUTPUT</span><button id="clearOutputBtn">Clear</button></div>
-            <pre id="outputText">Run your C program to see the output here.</pre>
-          </div>
+    </div>
+
+    <!-- Custom Color Panel -->
+    <div id="custom-panel" class="side-panel">
+        <div class="flex justify-between items-center mb-3">
+            <h3 class="text-amber-400 font-bold text-xs tracking-widest uppercase">Custom Color</h3>
+            <button onclick="closeCustomPanel()" class="text-white bg-zinc-800 rounded-full w-6 h-6 flex items-center justify-center text-xs cursor-pointer">✕</button>
         </div>
-        <div class="preview-footer">
-          <span id="previewState"><span class="live-dot"></span> LIVE PREVIEW</span>
-          <span id="previewSize">100% · Responsive</span>
+        <div class="space-y-3">
+            <input type="color" id="color-picker" class="w-full h-11 bg-transparent border-none cursor-pointer" value="#fbbf24">
+            <div id="color-preview" class="w-full h-9 rounded-lg bg-amber-400"></div>
+            <button onclick="applyCustomColor()" class="w-full bg-amber-500 text-black font-bold py-2 rounded-xl text-xs cursor-pointer">APPLY TO SELECTED</button>
         </div>
-      </section>
-    </section>
+    </div>
 
-    <footer class="bottom-note">
-      <span>Built for learning & creating</span>
-      <span>HTML · CSS · C <i>•</i> Sajeeb RUN</span>
-    </footer>
-  </main>
+    <!-- Bottom DJ Control Deck -->
+    <div class="remote-gui">
+        <div class="ctrl-col">
+            <span class="ctrl-label">Frame Rig (9 Units)</span>
+            <div class="grid grid-cols-4 gap-1 w-full">
+                <button onclick="selectGroup('all')" id="grp-all" class="btn-chip active">ALL</button>
+                <button onclick="selectGroup('top')" id="grp-top" class="btn-chip">TOP 5</button>
+                <button onclick="selectGroup('left')" id="grp-left" class="btn-chip">LEFT 2</button>
+                <button onclick="selectGroup('right')" id="grp-right" class="btn-chip">RIGHT 2</button>
+            </div>
+            <div class="unit-dots" id="unit-dots"></div>
+        </div>
 
-  <div class="toast" id="toast" role="status"></div>
+        <div class="ctrl-col">
+            <span class="ctrl-label">50/50 Show Modes</span>
+            <div class="grid grid-cols-2 gap-1 w-full">
+                <button onclick="toggleAuto()" id="auto-mode-btn" class="btn-chip active">AUTO: ON</button>
+                <button onclick="toggleMusicSync()" id="sync-btn" class="btn-chip active">SYNC: ON</button>
+                <button onclick="nextScene()" class="btn-chip">SWITCH PHASE</button>
+                <button onclick="focusDiscoBall()" id="disco-btn" class="btn-chip">DISCO BALL</button>
+            </div>
+            <div class="grid grid-cols-4 gap-1 w-full">
+                <button onclick="cycleScope()" id="scope-btn" class="btn-chip active" title="Light Area: Full Screen / Inside Pandel / Outside Pandel">AREA: FULL</button>
+                <button onclick="toggleAutoColor()" id="autocolor-btn" class="btn-chip active">80/20</button>
+                <button onclick="toggleStrobeHold()" id="strobe-btn" class="btn-chip danger">STRB</button>
+                <button onclick="toggleBlackout()" id="blackout-btn" class="btn-chip danger">OFF</button>
+            </div>
+        </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
-  <script>
-(() => {
-  "use strict";
+        <div class="ctrl-col">
+            <span class="ctrl-label">3D Aim Joystick</span>
+            <div class="joy-row">
+                <div class="joystick-pad" id="joy-pad" title="Drag anywhere across stage">
+                    <div class="joystick-knob" id="joy-knob"></div>
+                </div>
+                <div class="sliders-mini">
+                    <div class="slider-row"><span>Brt</span><input type="range" id="dimmer-slider" min="0.3" max="1" step="0.05" value="0.92"></div>
+                    <div class="slider-row"><span>Spd</span><input type="range" id="speed-slider" min="0.3" max="2.4" step="0.1" value="1.0"></div>
+                    <div class="slider-row"><span>Wid</span><input type="range" id="spread-slider" min="0.6" max="1.8" step="0.1" value="1.15"></div>
+                </div>
+            </div>
+        </div>
 
-  const $ = (id) => document.getElementById(id);
-  const starterHTML = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My first page</title>
-</head>
-<body>
-  <main class="card">
-    <h1>Hello, Sajeeb RUN! 👋</h1>
-    <p>Edit the HTML and CSS to build your page.</p>
-    <button onclick="alert('It works!')">Click me</button>
-  </main>
-</body>
-</html>`;
-  const starterCSS = `* { box-sizing: border-box; }
-body {
-  margin: 0; min-height: 100vh; display: grid; place-items: center;
-  font-family: system-ui, sans-serif; color: #172033;
-  background: linear-gradient(135deg, #d9fff6, #e7eaff);
-}
-.card {
-  width: min(90%, 520px); padding: 40px; text-align: center;
-  border-radius: 22px; background: white;
-  box-shadow: 0 20px 60px #263b5b22;
-}
-h1 { color: #287c79; }
-button { border: 0; border-radius: 10px; padding: 12px 20px;
-  color: white; background: #287c79; cursor: pointer; }
-`;
-  const starterC = `#include <stdio.h>
-#include <math.h>
-#include <conio.h>
+        <div class="ctrl-col">
+            <div class="colors-head">
+                <span class="ctrl-label">Colors</span>
+                <button onclick="openManualDeck()" id="manual-open-btn" class="manual-switch-btn" title="Open 9 Individual Sharpi Joysticks">MANUAL</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 justify-center items-center mt-0.5">
+                <div onclick="setManualColor(251,191,36)" class="w-5 h-5 rounded-full bg-amber-400 cursor-pointer border border-white"></div>
+                <div onclick="setManualColor(56,189,248)" class="w-5 h-5 rounded-full bg-sky-400 cursor-pointer"></div>
+                <div onclick="setManualColor(244,63,94)" class="w-5 h-5 rounded-full bg-rose-500 cursor-pointer"></div>
+                <div onclick="setManualColor(168,85,247)" class="w-5 h-5 rounded-full bg-purple-500 cursor-pointer"></div>
+                <div onclick="setManualColor(34,197,94)" class="w-5 h-5 rounded-full bg-emerald-400 cursor-pointer"></div>
+                <button onclick="openCustomPanel()" class="btn-chip px-2 py-0.5 text-amber-300 border-amber-500/40">CUSTOM</button>
+            </div>
+            <div class="flex items-center gap-1.5 mt-1">
+                <span id="status-led" class="w-2 h-2 rounded-full bg-green-500"></span>
+                <span id="status-text" class="text-[8px] text-zinc-400 uppercase font-bold">CENTER · SAME</span>
+            </div>
+        </div>
+    </div>
 
-int main(void) {
-    int i;
-    double number = 144.0;
+    <!-- 9-Joystick Manual Overlay Deck (multi-touch simultaneous control for all 9 Sharpi lights!) -->
+    <div id="manual-deck" aria-hidden="true">
+        <div class="manual-deck-head">
+            <span class="ctrl-label" style="color:#fef08a;">9-Unit Individual Manual Control (Multi-Touch)</span>
+            <button onclick="closeManualDeck()" class="manual-close-btn" title="Close Manual Deck">✕</button>
+        </div>
+        <div class="manual-9-grid" id="manual-9-grid"></div>
+    </div>
 
-    printf("Welcome to Sajeeb RUN!\\n");
-    printf("Square root of %.0f = %.2f\\n", number, sqrt(number));
+    <script src="https://www.youtube.com/iframe_api"></script>
 
-    for (i = 1; i <= 5; i++) {
-        printf("Loop number: %d\\n", i);
-    }
+    <script>
+        /* =========================================================
+           1. DUAL-CANVAS ENGINE (Party Wall + X-Truss + Tiled Floor)
+        ========================================================= */
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        const fgCanvas = document.getElementById('fg-canvas');
+        const fgCtx = fgCanvas.getContext('2d');
+        const gateBox = document.getElementById('gate-box');
+        const djStatue = document.getElementById('dj-statue');
+        const statusText = document.getElementById('status-text');
 
-    printf("\\nPress Enter to finish...\\n");
-    getch();
-    return 0;
-}`;
-  let htmlCode = starterHTML, cssCode = starterCSS, cCode = starterC;
-  let activeFile = "html", mode = "web", cmHTML, cmCSS, cmC, toastTimer;
-  const webPreview = $("webPreview");
+        let isMobile = window.innerWidth <= 820;
+        let W = window.innerWidth, H = window.innerHeight;
+        let rig = null;
 
-  function toast(message) {
-    const node = $("toast");
-    node.textContent = message;
-    node.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => node.classList.remove("show"), 2300);
-  }
-  function currentEditor() {
-    if (mode === "c") return cmC;
-    return activeFile === "html" ? cmHTML : cmCSS;
-  }
-  function getCurrentCode() {
-    if (mode === "c") return cCode;
-    return activeFile === "html" ? htmlCode : cssCode;
-  }
-  function setCurrentCode(value) {
-    if (mode === "c") cCode = value;
-    else if (activeFile === "html") htmlCode = value;
-    else cssCode = value;
-  }
-  function initEditors() {
-    if (!window.CodeMirror) return;
-    const common = { theme:"material-darker", lineNumbers:true, indentUnit:2, tabSize:2,
-      lineWrapping:false, autofocus:false, matchBrackets:true, viewportMargin:30 };
-    cmHTML = CodeMirror.fromTextArea($("webEditor"), {...common, mode:"htmlmixed"});
-    const cssArea = document.createElement("textarea");
-    $("webEditorHost").appendChild(cssArea);
-    cmCSS = CodeMirror.fromTextArea(cssArea, {...common, mode:"css"});
-    cmC = CodeMirror.fromTextArea($("cEditor"), {...common, mode:"text/x-csrc"});
-    cmHTML.setValue(htmlCode);
-    cmCSS.setValue(cssCode);
-    cmC.setValue(cCode);
-    cmHTML.on("change", () => { htmlCode = cmHTML.getValue(); if (mode==="web") debouncePreview(); });
-    cmCSS.on("change", () => { cssCode = cmCSS.getValue(); if (mode==="web") debouncePreview(); });
-    cmC.on("change", () => { cCode = cmC.getValue(); });
-  }
+        function computeRig() {
+            const gb = gateBox.getBoundingClientRect();
+            const dr = djStatue.getBoundingClientRect();
+            const sx = gb.width / 1000;
+            const sy = gb.height / 500;
+            const djX = dr.left + dr.width / 2;
+            const djY = dr.top + dr.height * 0.5;
+            const floorY = gb.bottom - 2; // Party floor begins cleanly at pillar bases
 
-  // Lightweight textarea fallback if CodeMirror CDN is unavailable.
-  function setupFallback() {
-    if (window.CodeMirror) return;
-    const host = $("webEditorHost");
-    const htmlArea = $("webEditor");
-    htmlArea.value = htmlCode;
-    htmlArea.addEventListener("input", () => { htmlCode = htmlArea.value; debouncePreview(); });
-    const cssArea = document.createElement("textarea");
-    cssArea.id = "cssFallback"; cssArea.className = "hidden";
-    cssArea.value = cssCode; host.appendChild(cssArea);
-    $("cEditor").value = cCode;
-    $("cEditor").addEventListener("input", () => cCode = $("cEditor").value);
-    $("webEditor").addEventListener("keydown", handleTab);
-    $("cEditor").addEventListener("keydown", handleTab);
-  }
-  function handleTab(e) {
-    if (e.key === "Tab") { e.preventDefault(); const el=e.target, a=el.selectionStart, b=el.selectionEnd;
-      el.value=el.value.slice(0,a)+"  "+el.value.slice(b); el.selectionStart=el.selectionEnd=a+2;
-      el.dispatchEvent(new Event("input")); }
-  }
+            function cubicAt(t, p0, p1, p2, p3) {
+                const u = 1 - t;
+                return u*u*u*p0 + 3*u*u*t*p1 + 3*u*t*t*p2 + t*t*t*p3;
+            }
+            const pos = [];
+            [0.14, 0.30, 0.50, 0.70, 0.86].forEach(t => {
+                pos.push({
+                    x: gb.left + cubicAt(t, 46, 46, 954, 954) * sx,
+                    y: gb.top + cubicAt(t, 212, 36, 36, 212) * sy
+                });
+            });
+            pos.push({ x: gb.left + 46 * sx, y: gb.top + 288 * sy });
+            pos.push({ x: gb.left + 46 * sx, y: gb.top + 382 * sy });
+            pos.push({ x: gb.left + 954 * sx, y: gb.top + 288 * sy });
+            pos.push({ x: gb.left + 954 * sx, y: gb.top + 382 * sy });
 
-  function getHTMLDocument() {
-    let source = htmlCode;
-    const cssTag = `<style>\n${cssCode}\n</style>`;
-    if (/<\/head\s*>/i.test(source)) source = source.replace(/<\/head\s*>/i, `${cssTag}\n</head>`);
-    else source = `${cssTag}\n${source}`;
-    return source;
-  }
-  function renderPreview() {
-    if (mode !== "web") return;
-    const started = performance.now();
-    webPreview.srcdoc = getHTMLDocument();
-    $("runTime").textContent = `Rendered in ${(performance.now()-started).toFixed(2)} ms`;
-    $("previewState").innerHTML = '<span class="live-dot"></span> LIVE PREVIEW';
-  }
-  let previewTimer;
-  function debouncePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(renderPreview, 180); }
+            const discoX = gb.left + 500 * sx;
+            const discoY = gb.top + 148 * sy;
+            const discoR = isMobile ? 20 : 29;
+            rig = { pos, djX, djY, floorY, gb, sx, sy, cubicAt, discoX, discoY, discoR };
+        }
 
-  function setMode(next) {
-    mode = next;
-    $("webTabs").classList.toggle("hidden", mode !== "web");
-    $("webEditorHost").classList.toggle("hidden", mode !== "web" || !window.CodeMirror);
-    $("cEditorHost").classList.toggle("hidden", mode !== "c" || !window.CodeMirror);
-    if (!window.CodeMirror) {
-      $("webEditor").classList.toggle("hidden", mode !== "web");
-      $("cssFallback")?.classList.toggle("hidden", mode !== "web" || activeFile !== "css");
-      $("cEditor").classList.toggle("hidden", mode !== "c");
-      if (mode==="web") $("webEditor").value = activeFile==="html" ? htmlCode : cssCode;
-    }
-    $("editorTitle").textContent = mode==="c" ? "main.c" : activeFile==="html" ? "index.html" : "style.css";
-    $("editorHint").textContent = mode==="c" ? "C language editor" : `${activeFile.toUpperCase()} editor`;
-    $("languageLabel").textContent = mode==="c" ? "C" : activeFile.toUpperCase();
-    $("previewTitle").textContent = mode==="c" ? "Program Output" : "Live Preview";
-    $("previewSubtitle").textContent = mode==="c" ? "Compiler result and terminal" : "Your page appears here";
-    webPreview.classList.toggle("hidden", mode !== "web");
-    $("cOutput").classList.toggle("hidden", mode !== "c");
-    $("runBtn").innerHTML = mode==="c" ? "<span>▶</span> Compile & Run" : "<span>▶</span> Run Preview";
-    if (mode==="web") renderPreview();
-    else $("previewState").textContent = "C PROGRAM OUTPUT";
-    if (window.CodeMirror) setTimeout(() => { currentEditor()?.refresh(); }, 20);
-  }
-  function selectFile(file) {
-    if (mode !== "web" || file === activeFile) return;
-    activeFile = file;
-    document.querySelectorAll(".file-tab").forEach(b => b.classList.toggle("active", b.dataset.file===file));
-    $("editorTitle").textContent = file==="html" ? "index.html" : "style.css";
-    $("editorHint").textContent = `${file.toUpperCase()} editor`;
-    $("languageLabel").textContent = file.toUpperCase();
-    if (window.CodeMirror) {
-      cmHTML.getWrapperElement().classList.toggle("hidden", file!=="html");
-      cmCSS.getWrapperElement().classList.toggle("hidden", file!=="css");
-      (file==="html"?cmHTML:cmCSS).refresh();
-    } else {
-      $("webEditor").value = file==="html" ? htmlCode : cssCode;
-      $("cssFallback")?.classList.toggle("hidden", file!=="css");
-      $("webEditor").classList.toggle("hidden", file==="css");
-    }
-  }
+        function resizeAll() {
+            isMobile = window.innerWidth <= 820;
+            W = window.innerWidth; H = window.innerHeight;
+            bgCanvas.width = W; bgCanvas.height = H;
+            fgCanvas.width = W; fgCanvas.height = H;
+            computeRig();
+        }
+        window.addEventListener('resize', resizeAll);
+        resizeAll();
 
-  async function runC() {
-    const runBtn = $("runBtn");
-    runBtn.disabled = true;
-    $("outputText").textContent = "Compiling and running…";
-    $("previewState").textContent = "RUNNING C PROGRAM";
-    const started = performance.now();
-    // This small compatibility header provides common Turbo C console helpers.
-    // It is a best-effort shim, not a full Turbo C implementation.
-    const conioHeader = `
-#ifndef SAJEEB_RUN_CONIO_H
-#define SAJEEB_RUN_CONIO_H
-#include <stdio.h>
-#include <stdlib.h>
-#ifdef _WIN32
-#include <conio.h>
-#else
-static inline int getch(void) { return getchar(); }
-static inline int getche(void) { int c=getchar(); if(c!=EOF) putchar(c); return c; }
-static inline int putch(int c) { return putchar(c); }
-static inline void clrscr(void) { printf("\\033[2J\\033[H"); }
-static inline void gotoxy(int x,int y) { printf("\\033[%d;%dH", y, x); }
-static inline int wherex(void) { return 1; }
-static inline int wherey(void) { return 1; }
-static inline void textcolor(int c) { (void)c; }
-static inline void textbackground(int c) { (void)c; }
-static inline void highvideo(void) {}
-static inline void lowvideo(void) {}
-static inline void normvideo(void) {}
-#endif
-#endif
-`;
-    try {
-      const response = await fetch("https://emkc.org/api/v2/piston/execute", {
-        method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({
-          language:"c", version:"10.2.0",
-          files:[{name:"main.c",content:cCode},{name:"conio.h",content:conioHeader}],
-          stdin:"", args:[], compile_timeout:10000, run_timeout:5000
-        })
-      });
-      if (!response.ok) throw new Error(`Compiler service returned HTTP ${response.status}`);
-      const result = await response.json();
-      const elapsed = (performance.now()-started).toFixed(0);
-      const compile = result.compile || {};
-      const run = result.run || {};
-      const output = [
-        compile.output ? `[COMPILE]\n${compile.output}` : "",
-        run.stdout ? run.stdout : "",
-        run.stderr ? `[STDERR]\n${run.stderr}` : "",
-        compile.stderr ? `[COMPILE ERROR]\n${compile.stderr}` : ""
-      ].filter(Boolean).join("\n");
-      $("outputText").textContent = output || (result.message || "Program finished with no output.");
-      $("runTime").textContent = `Completed in ${elapsed} ms`;
-      $("previewState").textContent = result.run?.code===0 ? "EXECUTION FINISHED" : "CHECK OUTPUT";
-    } catch (err) {
-      $("outputText").textContent = `Could not reach the online C compiler.\n\n${err.message}\n\nCheck your internet connection and try again. The C runner uses the public Piston API, so availability and execution limits depend on that service.`;
-      $("runTime").textContent = "Run failed";
-      $("previewState").textContent = "COMPILER UNAVAILABLE";
-    } finally {
-      runBtn.disabled = false;
-    }
-  }
+        /* =========================================================
+           2. 9 SHARPI UNITS + EXACT 50/50 PHASE & 80/20 COLOR ENGINE
+        ========================================================= */
+        const units = [
+            { id: 1, group: 'top' }, { id: 2, group: 'top' }, { id: 3, group: 'top' },
+            { id: 4, group: 'top' }, { id: 5, group: 'top' },
+            { id: 6, group: 'left' }, { id: 7, group: 'left' },
+            { id: 8, group: 'right' }, { id: 9, group: 'right' }
+        ].map(u => ({
+            ...u,
+            selected: true,
+            tx: W * 0.5, ty: H * 0.44, tz: 0.5,
+            gx: W * 0.5, gy: H * 0.44, gz: 0.5,
+            color: [251, 191, 36],
+            targetColor: [251, 191, 36]
+        }));
 
-  $("modeSelect").addEventListener("change", e => setMode(e.target.value));
-  document.querySelectorAll(".file-tab").forEach(b => b.addEventListener("click", () => selectFile(b.dataset.file)));
-  $("runBtn").addEventListener("click", () => mode==="c" ? runC() : renderPreview());
-  $("refreshBtn").addEventListener("click", () => mode==="web" ? renderPreview() : runC());
-  $("clearOutputBtn").addEventListener("click", () => $("outputText").textContent = "");
-  $("resetBtn").addEventListener("click", () => {
-    if (mode==="c") { cCode=starterC; if(cmC) cmC.setValue(cCode); else $("cEditor").value=cCode; }
-    else if(activeFile==="html") { htmlCode=starterHTML; if(cmHTML) cmHTML.setValue(htmlCode); else $("webEditor").value=htmlCode; }
-    else { cssCode=starterCSS; if(cmCSS) cmCSS.setValue(cssCode); else $("cssFallback").value=cssCode; }
-    if(mode==="web") renderPreview();
-    toast("Current file restored to starter code");
-  });
-  $("copyBtn").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(getCurrentCode()); toast("Code copied"); }
-    catch { toast("Clipboard access unavailable in this browser"); }
-  });
-  $("downloadBtn").addEventListener("click", () => {
-    const ext = mode==="c" ? "c" : activeFile;
-    const name = mode==="c" ? "main.c" : activeFile==="html" ? "index.html" : "style.css";
-    const blob = new Blob([getCurrentCode()], {type:"text/plain;charset=utf-8"});
-    const url = URL.createObjectURL(blob), a=document.createElement("a");
-    a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url);
-  });
-  $("popoutBtn").addEventListener("click", () => {
-    if (mode!=="web") { toast("Open preview is available for HTML/CSS mode"); return; }
-    const blob = new Blob([getHTMLDocument()], {type:"text/html"});
-    const url=URL.createObjectURL(blob); window.open(url,"_blank","noopener");
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
-  });
-  $("layoutBtn").addEventListener("click", () => {
-    document.body.classList.toggle("vertical-layout");
-    document.body.classList.toggle("horizontal-layout");
-    toast(document.body.classList.contains("vertical-layout") ? "Vertical preview layout" : "Side-by-side layout");
-  });
+        const unitDotsEl = document.getElementById('unit-dots');
+        units.forEach(u => {
+            const b = document.createElement('button');
+            b.className = 'u-dot active'; b.id = 'udot-' + u.id; b.textContent = u.id;
+            b.onclick = () => toggleUnit(u.id);
+            unitDotsEl.appendChild(b);
+        });
 
-  // Draggable divider: horizontal on desktop, vertical on phones.
-  const splitter=$("splitter"), workspace=$("workspace");
-  let dragging=false;
-  splitter.addEventListener("pointerdown", e => { dragging=true; splitter.setPointerCapture(e.pointerId); });
-  splitter.addEventListener("pointermove", e => {
-    if(!dragging) return;
-    const rect=workspace.getBoundingClientRect();
-    const vertical=getComputedStyle(workspace).gridTemplateRows.split(" ").length>1;
-    if(vertical){
-      const ratio=Math.min(.78,Math.max(.22,(e.clientY-rect.top)/rect.height));
-      workspace.style.gridTemplateRows=`minmax(120px, ${ratio}fr) 7px minmax(120px, ${1-ratio}fr)`;
-    } else {
-      const ratio=Math.min(.78,Math.max(.22,(e.clientX-rect.left)/rect.width));
-      workspace.style.gridTemplateColumns=`minmax(180px, ${ratio}fr) 7px minmax(180px, ${1-ratio}fr)`;
-    }
-  });
-  splitter.addEventListener("pointerup",()=>dragging=false);
-  splitter.addEventListener("pointercancel",()=>dragging=false);
+        // Unified color choices (80% of center convergences pick ONE of these for ALL 9 lights)
+        const UNIFIED_COLORS = [
+            [251, 191, 36],   // Royal Gold
+            [56, 189, 248],   // Electric Cyan
+            [244, 63, 94],    // Crimson Rose
+            [168, 85, 247],   // Deep Violet
+            [34, 211, 120],   // Emerald Green
+            [255, 80, 175],   // Party Magenta
+            [255, 145, 35],   // Sunset Amber
+            [59, 130, 246]    // Cobalt Blue
+        ];
+        // Distinct per-unit multi-color set (20% of center convergences = 2 out of every 10!)
+        const MULTI_COLORS = [
+            [251, 191, 36], [244, 63, 94], [56, 189, 248],
+            [168, 85, 247], [34, 211, 120], [255, 145, 35],
+            [255, 80, 175], [59, 130, 246], [254, 240, 138]
+        ];
 
-  if (window.CodeMirror) {
-    initEditors();
-    cmCSS.getWrapperElement().classList.add("hidden");
-  } else {
-    setupFallback();
-    toast("Editor library did not load; basic editor mode enabled");
-  }
-  // Start in web mode and show initial page.
-  $("modeSelect").value="web";
-  setMode("web");
-})();
+        const ROAM_MODES = ['SYMMETRIC FAN', 'CRISS-CROSS', 'ARCH CURTAIN', 'MIRROR SWEEP'];
+        let roamIdx = 0;
+        // 2-color disciplined concert pairs: [Bass/Pillar Color, Vocal/Arch Color]
+        const DUO_PALETTES = [
+            [[251, 191, 36], [244, 63, 94]],   // Royal Gold + Crimson
+            [[56, 189, 248], [168, 85, 247]],  // Electric Cyan + Violet
+            [[255, 145, 35], [251, 191, 36]],  // Sunset Amber + Gold
+            [[34, 211, 120], [56, 189, 248]],  // Emerald + Sky
+            [[255, 80, 175], [59, 130, 246]]   // Magenta + Cobalt
+        ];
+        function applyDuoColors(idx) {
+            const pair = DUO_PALETTES[idx % DUO_PALETTES.length];
+            const bassCol = pair[0], vocalCol = pair[1];
+            units.forEach(u => {
+                // Pillars (6,7,8,9) + center (3) = Bass/Primary; Arch pairs (1,2,4,5) = Vocal/Accent
+                const c = (u.group === 'top' && u.id !== 3) ? vocalCol : bassCol;
+                u.targetColor = [c[0], c[1], c[2]];
+            });
+        }
 
-  </script>
+        // Smart Music-Driven Center Convergence (80/20 color rule whenever it converges)
+        let inCenterPhase = false;
+        let convergeCount = 0; // tracks exact 8/10 unified vs 2/10 multi-color
+        let unifiedColorIdx = 0;
+        let phaseBeats = 0;
+        let centerColorMode = 'SAME'; // 'SAME' (80%) or 'MULTI' (20%)
+        let lastPhaseSwitchMs = performance.now();
+        let centerHoldMs = 4200;
+
+        function applyCenterConvergenceColors() {
+            // Deterministic exact 80/20: out of every 10 convergences, 8 are SAME color, 2 are MULTI color!
+            const slot = convergeCount % 10;
+            convergeCount++;
+            if (autoColor) {
+                if (slot < 8) {
+                    centerColorMode = 'SAME';
+                    const c = UNIFIED_COLORS[unifiedColorIdx % UNIFIED_COLORS.length];
+                    unifiedColorIdx++;
+                    units.forEach(u => { u.targetColor = [c[0], c[1], c[2]]; });
+                } else {
+                    centerColorMode = 'MULTI';
+                    units.forEach((u, i) => {
+                        const mc = MULTI_COLORS[(i + convergeCount) % MULTI_COLORS.length];
+                        u.targetColor = [mc[0], mc[1], mc[2]];
+                    });
+                }
+            }
+            statusText.textContent = 'CENTER · ' + centerColorMode;
+        }
+
+        function switchPhase(forceCenter) {
+            if (typeof forceCenter === 'boolean') inCenterPhase = forceCenter;
+            else inCenterPhase = !inCenterPhase;
+            phaseBeats = 0;
+            lastPhaseSwitchMs = performance.now();
+
+            if (inCenterPhase) {
+                applyCenterConvergenceColors();
+            } else {
+                roamIdx = (roamIdx + 1) % ROAM_MODES.length;
+                if (autoColor) {
+                    applyDuoColors(roamIdx);
+                }
+                statusText.textContent = ROAM_MODES[roamIdx];
+            }
+        }
+
+        let autoShow = true, autoColor = true, musicSyncMode = true, strobeHold = false, blackout = false;
+        const SCOPES = ['FULL', 'IN', 'OUT']; // FULL = entire screen, IN = inside pandel only, OUT = outside/above/sides only
+        let scopeIdx = 0;
+        let lastColorMoodMs = 0;
+        let lockedMood = 'GROOVE';
+        let lastMoodSwitchMs = 0;
+        let discoMode = 'off'; // 'off' | 'some' (2 lights on ball, rest dance!) | 'all' (all lights on ball!)
+        let discoSpin = 0;
+        let discoHitGlow = 0;
+        let lastDiscoSwitchMs = 0;
+        let hittingBeams = []; // actual physical beams hitting the glass ball each frame!
+        // Precompute 3D spherical scatter rays for realistic disco-ball room reflections
+        const discoSpots = Array.from({ length: 42 }, (_, k) => ({
+            lon: (k / 42) * Math.PI * 2 + (k % 3) * 0.4,
+            lat: -0.78 + ((k * 0.37) % 1.56),
+            size: 2.5 + (k % 4) * 1.4,
+            spd: 0.75 + (k % 5) * 0.12
+        }));
+
+        // Start naturally roaming the 3D stage; converge when the song moment calls for it
+        statusText.textContent = ROAM_MODES[roamIdx];
+        applyDuoColors(0);
+        let masterBright = 0.92, masterSpeed = 1.0, masterSpread = 1.15;
+        let joyActive = false, joyX = 0, joyY = 0;
+
+        /* =========================================================
+           3. AUTO-GAIN AUDIO ENGINE
+        ========================================================= */
+        let audioCtx = null, analyser = null, inputGain = null, freqData = null, timeDomainData = null;
+        let mediaStream = null, streamSource = null, localSource = null;
+        let mp3BeatMap = null; // Pre-analyzed exact beat/energy timeline for Local MP3 files!
+        let audioMode = 'none', activeSource = 'none';
+        let ytPlaying = false, localPlaying = false, demoActive = false;
+        let player = null, seekTimer = null;
+
+        let sharedPeak = 45;
+        let bassRatio = 0.33, midRatio = 0.33, trebleRatio = 0.33;
+        // MaestroDMX-inspired Music Intelligence state:
+        let prevFreq = null;
+        let spectralFlux = 0;       // positive frame-to-frame jump (real drum/vocal onset!)
+        let fluxPeak = 12;
+        let spectralCentroid = 0.4; // 0 = dark/heavy bass feel, 1 = bright/euphoric feel
+        let shortEnergy = 0;        // ~1.5s energy window
+        let longEnergy = 0.25;      // ~12s song baseline window
+        let prevShortEnergy = 0;
+        let songSection = 'GROOVE'; // 'BREAKDOWN' | 'GROOVE' | 'BUILD-UP' | 'CHORUS DROP'
+        let sectionStep = 0;        // advances on real musical onsets (beats/kicks/claps!)
+        let lastSectionChangeMs = 0;
+        let bass = 0, mid = 0, treble = 0, energy = 0, smoothEnergy = 0;
+        let beatPulse = 0, lastBeatMs = 0;
+        let lastSoundMs = 0;       // timestamp when real sound was last detected
+        let soundPower = 0;        // smooth 0..1 gate: 0 = completely OFF/parked, 1 = active show
+        let rawTotalLevel = 0;     // raw un-normalized FFT amplitude (detects true silence vs sound)
+        let hist = new Array(16).fill(0.1);
+        let bpm = 122;
+
+        const sensSlider = document.getElementById('sens-slider');
+        const audioFeedback = document.getElementById('audio-feedback');
+        const musicStatus = document.getElementById('music-status');
+        const sigVal = document.getElementById('sig-val');
+        const bassMeter = document.getElementById('bass-meter');
+        const midMeter = document.getElementById('mid-meter');
+        const trebleMeter = document.getElementById('treble-meter');
+        const bassVal = document.getElementById('bass-val');
+        const midVal = document.getElementById('mid-val');
+        const trebleVal = document.getElementById('treble-val');
+        const bpmDisplay = document.getElementById('bpm-display');
+        const syncDot = document.getElementById('sync-dot');
+        const syncModeLabel = document.getElementById('sync-mode-label');
+        const localAudio = document.getElementById('local-audio');
+        const localAudioInput = document.getElementById('local-audio-input');
+        const seekBar = document.getElementById('seek-bar');
+
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AC();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            if (!analyser) {
+                inputGain = audioCtx.createGain();
+                inputGain.gain.value = 2.4; // boosts quiet laptop mics & soft tab audio cleanly
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 1024;
+                analyser.smoothingTimeConstant = 0.55;
+                inputGain.connect(analyser);
+                freqData = new Uint8Array(analyser.frequencyBinCount);
+                timeDomainData = new Uint8Array(analyser.fftSize);
+            }
+        }
+        window.addEventListener('pointerdown', () => {
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        }, { passive: true });
+
+        function stopStreams() {
+            if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+            if (streamSource) { try { streamSource.disconnect(); } catch (e) {} streamSource = null; }
+            document.getElementById('mic-audio-btn').classList.remove('bg-amber-500', 'text-black');
+            document.getElementById('tab-audio-btn').classList.remove('bg-amber-500', 'text-black');
+        }
+        function resetAutoGain() { sharedPeak = 42; }
+
+        async function toggleMicAudio() {
+            demoActive = false;
+            document.getElementById('demo-btn').classList.remove('bg-emerald-500', 'text-black');
+            if (audioMode === 'mic') { stopStreams(); audioMode = 'none'; updateSyncBadge(); return; }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                audioFeedback.textContent = '⚠️ এই ব্রাউজার Mic Sync সাপোর্ট করে না।';
+                return;
+            }
+            try {
+                ensureAudioCtx(); // MUST be synchronous inside user click before await!
+                stopStreams();
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+                });
+                if (audioCtx.state === 'suspended') await audioCtx.resume();
+                resetAutoGain();
+                mediaStream = stream;
+                streamSource = audioCtx.createMediaStreamSource(stream);
+                streamSource.connect(inputGain);
+                audioMode = 'mic';
+                document.getElementById('mic-audio-btn').classList.add('bg-amber-500', 'text-black');
+                audioFeedback.textContent = '✅ Mic Sync চালু! Auto-Gain অ্যাক্টিভ।';
+                updateSyncBadge();
+            } catch (err) {
+                audioFeedback.textContent = '⚠️ মাইক্রোফোন অনুমতি দেওয়া হয়নি বা ব্লক করা আছে।';
+            }
+        }
+
+        async function toggleTabAudio() {
+            demoActive = false;
+            document.getElementById('demo-btn').classList.remove('bg-emerald-500', 'text-black');
+            if (audioMode === 'tab') { stopStreams(); audioMode = 'none'; updateSyncBadge(); return; }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+                audioFeedback.textContent = '⚠️ মোবাইলে Tab Audio চলে না — Local MP3 বা Mic ব্যবহার করুন।';
+                return;
+            }
+            try {
+                ensureAudioCtx(); // MUST be synchronous inside user click before await!
+                stopStreams();
+                const stream = await navigator.mediaDevices.getDisplayMedia({ video: { width: 1, height: 1 }, audio: true });
+                const at = stream.getAudioTracks();
+                if (!at.length) {
+                    stream.getTracks().forEach(t => t.stop());
+                    audioFeedback.textContent = '⚠️ "Share tab audio" টিক দিতে হবে!';
+                    return;
+                }
+                if (audioCtx.state === 'suspended') await audioCtx.resume();
+                resetAutoGain();
+                mediaStream = stream;
+                streamSource = audioCtx.createMediaStreamSource(stream);
+                streamSource.connect(inputGain);
+                audioMode = 'tab';
+                document.getElementById('tab-audio-btn').classList.add('bg-amber-500', 'text-black');
+                audioFeedback.textContent = '✅ Tab Audio কানেক্টেড!';
+                at[0].onended = () => { stopStreams(); audioMode = 'none'; updateSyncBadge(); };
+                updateSyncBadge();
+            } catch (err) {
+                audioFeedback.textContent = '⚠️ Tab Audio বাতিল হয়েছে।';
+            }
+        }
+
+        function toggleDemoBeat() {
+            demoActive = !demoActive;
+            document.getElementById('demo-btn').classList.toggle('bg-emerald-500', demoActive);
+            document.getElementById('demo-btn').classList.toggle('text-black', demoActive);
+            if (demoActive) audioFeedback.textContent = '🧪 Test Beat (124 BPM) চলছে!';
+            updateSyncBadge();
+        }
+
+        localAudioInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            demoActive = false;
+            document.getElementById('demo-btn').classList.remove('bg-emerald-500', 'text-black');
+            stopStreams();
+            if (player && player.pauseVideo) player.pauseVideo();
+            activeSource = 'local';
+            document.getElementById('player-container').classList.add('hidden');
+            localAudio.classList.remove('hidden');
+            localAudio.src = URL.createObjectURL(file);
+            ensureAudioCtx(); resetAutoGain();
+            if (!localSource) {
+                localSource = audioCtx.createMediaElementSource(localAudio);
+                localSource.connect(inputGain);
+                localSource.connect(audioCtx.destination); // analyser stays silent so Mic/Tab never echo/mute!
+            }
+            // Pre-analyze the ENTIRE MP3 waveform offline for 100% accurate beat/drop timing!
+            mp3BeatMap = null;
+            file.arrayBuffer().then(buf => audioCtx.decodeAudioData(buf.slice(0))).then(audioBuf => {
+                const ch = audioBuf.getChannelData(0);
+                const sr = audioBuf.sampleRate;
+                const fps = 20;
+                const win = Math.max(1, Math.floor(sr / fps));
+                const frames = Math.floor(ch.length / win);
+                const env = new Float32Array(frames);
+                let maxE = 0.001;
+                for (let f = 0; f < frames; f++) {
+                    let sum = 0;
+                    const off = f * win;
+                    for (let k = 0; k < win; k += 8) { const v = ch[off + k]; sum += v * v; }
+                    const rms = Math.sqrt(sum / Math.max(1, Math.floor(win / 8)));
+                    env[f] = rms;
+                    if (rms > maxE) maxE = rms;
+                }
+                for (let f = 0; f < frames; f++) env[f] = Math.min(1, env[f] / maxE);
+                mp3BeatMap = { env, fps, duration: audioBuf.duration };
+                audioFeedback.textContent = '✅ Local MP3 অ্যানালাইসিস সম্পন্ন! ১০০% নিখুঁত বিট-ম্যাপ চালু।';
+            }).catch(() => {});
+            audioMode = 'local';
+            localAudio.play().catch(() => {});
+            document.getElementById('seek-controls').classList.remove('hidden');
+            audioFeedback.textContent = '✅ Local MP3 চালু! Auto-Gain সিঙ্ক চলছে।';
+            startSeekTimer(); updateSyncBadge();
+        });
+        localAudio.addEventListener('play', () => { localPlaying = true; ensureAudioCtx(); updateSyncBadge(); });
+        localAudio.addEventListener('pause', () => { localPlaying = false; updateSyncBadge(); });
+        localAudio.addEventListener('ended', () => { localPlaying = false; updateSyncBadge(); });
+
+        function onYouTubeIframeAPIReady() {}
+        function extractYTId(url) {
+            const m = (url || '').trim().match(/^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|shorts\/|\&v=)([^#\&\?]*).*/);
+            return (m && m[2].length === 11) ? m[2] : null;
+        }
+        function loadYouTube() {
+            const id = extractYTId(document.getElementById('yt-link').value);
+            if (!id) { audioFeedback.textContent = '⚠️ সঠিক YouTube লিংক দিন।'; return; }
+            demoActive = false; activeSource = 'yt';
+            localAudio.pause(); localAudio.classList.add('hidden');
+            document.getElementById('player-container').classList.remove('hidden');
+            if (player && typeof player.loadVideoById === 'function') player.loadVideoById(id);
+            else {
+                player = new YT.Player('yt-player-element', {
+                    height: '100%', width: '100%', videoId: id,
+                    playerVars: { autoplay: 1, controls: 1, playsinline: 1 },
+                    events: {
+                        onReady: (ev) => { ev.target.playVideo(); ytPlaying = true; startSeekTimer(); updateSyncBadge(); },
+                        onStateChange: (ev) => { ytPlaying = (ev.data === YT.PlayerState.PLAYING); if (ytPlaying) startSeekTimer(); updateSyncBadge(); }
+                    }
+                });
+            }
+            document.getElementById('seek-controls').classList.remove('hidden');
+        }
+        function formatTime(t) {
+            if (!isFinite(t) || t < 0) return '0:00';
+            return Math.floor(t / 60) + ':' + (Math.floor(t % 60) < 10 ? '0' : '') + Math.floor(t % 60);
+        }
+        function startSeekTimer() {
+            if (seekTimer) clearInterval(seekTimer);
+            seekTimer = setInterval(() => {
+                if (activeSource === 'local' && localAudio.duration) {
+                    seekBar.max = localAudio.duration; seekBar.value = localAudio.currentTime;
+                    document.getElementById('current-time').textContent = formatTime(localAudio.currentTime);
+                    document.getElementById('duration-time').textContent = formatTime(localAudio.duration);
+                } else if (activeSource === 'yt' && player && player.getCurrentTime) {
+                    const dur = player.getDuration ? player.getDuration() : 0;
+                    if (dur > 0) seekBar.max = dur;
+                    seekBar.value = player.getCurrentTime();
+                    document.getElementById('current-time').textContent = formatTime(player.getCurrentTime());
+                    document.getElementById('duration-time').textContent = formatTime(dur);
+                }
+            }, 500);
+        }
+        seekBar.addEventListener('input', () => {
+            if (activeSource === 'local') localAudio.currentTime = Number(seekBar.value);
+            else if (activeSource === 'yt' && player && player.seekTo) player.seekTo(Number(seekBar.value), true);
+        });
+
+        function updateSyncBadge() {
+            syncDot.className = 'sync-dot';
+            if (audioMode === 'mic' || audioMode === 'tab' || (audioMode === 'local' && localPlaying) || demoActive) {
+                syncDot.classList.add('live');
+                syncModeLabel.textContent = demoActive ? 'Test Beat' : (audioMode === 'mic' ? 'Live Mic' : (audioMode === 'tab' ? 'Live Tab' : 'Live MP3'));
+            } else if (ytPlaying) {
+                syncDot.classList.add('smart');
+                syncModeLabel.textContent = 'Smart BPM';
+            } else {
+                syncModeLabel.textContent = 'Ready';
+            }
+        }
+
+        let beatPhaseAccum = 0; // continuous BPM-locked beat clock!
+        function onBeat(power) {
+            beatPulse = Math.max(beatPulse, Math.min(1, power));
+            phaseBeats++;
+            if (!autoShow) return;
+            const elapsed = performance.now() - lastPhaseSwitchMs;
+            if (inCenterPhase) {
+                // Hold center steadily for ~6s before smoothly opening back out to the stage
+                if (elapsed > 6000 && phaseBeats >= 8) {
+                    switchPhase(false);
+                }
+            } else {
+                // ONLY converge onto "DJ" on a rare, genuine big drop (at least 22s apart!)
+                const avgE = hist.reduce((a, b) => a + b, 0) / hist.length;
+                const isRealBigDrop = (bass > 0.86 && energy > Math.max(0.68, avgE * 1.42) && elapsed > 22000);
+                if (isRealBigDrop) {
+                    centerHoldMs = 6000;
+                    switchPhase(true);
+                } else if (phaseBeats >= 16 && elapsed > 8000) {
+                    // Switch cleanly between symmetrical roam scenes on the 16-beat bar!
+                    roamIdx = (roamIdx + 1) % ROAM_MODES.length;
+                    phaseBeats = 0;
+                    lastPhaseSwitchMs = performance.now();
+                    if (autoColor) {
+                        applyDuoColors(roamIdx);
+                    }
+                    statusText.textContent = ROAM_MODES[roamIdx];
+                }
+            }
+        }
+
+        function sampleAudio(nowMs, dt) {
+            const gain = parseFloat(sensSlider.value) || 1.6;
+            const isLocalRunning = (audioMode === 'local' && !localAudio.paused && !localAudio.ended);
+            const liveFFT = analyser && (audioMode === 'mic' || audioMode === 'tab' || isLocalRunning);
+
+            if (liveFFT && !demoActive) {
+                analyser.getByteFrequencyData(freqData);
+                let bSum = 0, mSum = 0, tSum = 0;
+                for (let i = 1; i <= 4; i++) bSum += freqData[i];     // ~47-187 Hz: TRUE Kick & Sub-Bass
+                for (let i = 5; i <= 40; i++) mSum += freqData[i];    // ~234-1875 Hz: TRUE Vocals & Snare
+                for (let i = 41; i <= 170; i++) tSum += freqData[i];  // ~1.9-8.0 kHz: TRUE Hi-Hat & Treble
+                const rawB = bSum / 4, rawM = mSum / 36, rawT = tSum / 130;
+                // Time-domain RMS fallback guarantees detection even on quiet/unusual audio tracks
+                analyser.getByteTimeDomainData(timeDomainData);
+                let tdSq = 0;
+                for (let i = 0; i < timeDomainData.length; i += 4) {
+                    const v = (timeDomainData[i] - 128) / 128;
+                    tdSq += v * v;
+                }
+                const rmsFallback = Math.sqrt(tdSq / (timeDomainData.length / 4)) * 240;
+                const mapBoost = (isLocalRunning && mp3BeatMap)
+                    ? (mp3BeatMap.env[Math.min(mp3BeatMap.env.length - 1, Math.floor(localAudio.currentTime * mp3BeatMap.fps))] || 0) * 140
+                    : 0;
+                rawTotalLevel = Math.max(rawB * 0.5 + rawM * 0.35 + rawT * 0.15, rmsFallback, mapBoost);
+
+                // Noise gate: ignores faint room/fan hum so lights reliably turn off when music stops
+                const silenceThreshold = audioMode === 'mic' ? 6.5 : 0.8;
+                if (rawTotalLevel > silenceThreshold) {
+                    lastSoundMs = nowMs;
+                }
+                const hasRealSound = (nowMs - lastSoundMs) < 400;
+
+                if (!hasRealSound) {
+                    // Sound stopped or paused: decay everything smoothly to zero!
+                    bass *= Math.pow(0.06, dt);
+                    mid *= Math.pow(0.06, dt);
+                    treble *= Math.pow(0.06, dt);
+                    energy *= Math.pow(0.06, dt);
+                    return false;
+                }
+
+                // Single shared peak keeps real song character: Bass-heavy songs stay bass-dominant, vocal songs stay mid-dominant!
+                const maxBand = Math.max(rawB, rawM, rawT * 1.35);
+                sharedPeak = Math.max(28, maxBand, sharedPeak * Math.pow(0.72, dt));
+
+                const targetB = Math.min(1, (rawB / sharedPeak) * (gain * 0.68));
+                const targetM = Math.min(1, (rawM / sharedPeak) * (gain * 0.72));
+                const targetT = Math.min(1, ((rawT * 1.35) / sharedPeak) * (gain * 0.75));
+                const sumR = targetB + targetM + targetT + 0.001;
+                bassRatio += ((targetB / sumR) - bassRatio) * Math.min(1, dt * 4);
+                midRatio += ((targetM / sumR) - midRatio) * Math.min(1, dt * 4);
+                trebleRatio += ((targetT / sumR) - trebleRatio) * Math.min(1, dt * 4);
+
+                // Fast punchy attack, natural musical decay!
+                bass = targetB > bass ? bass + (targetB - bass) * Math.min(1, dt * 22) : bass + (targetB - bass) * Math.min(1, dt * 7.5);
+                mid = targetM > mid ? mid + (targetM - mid) * Math.min(1, dt * 16) : mid + (targetM - mid) * Math.min(1, dt * 6.5);
+                treble = targetT > treble ? treble + (targetT - treble) * Math.min(1, dt * 20) : treble + (targetT - treble) * Math.min(1, dt * 8.5);
+                energy = Math.min(1, bass * 0.52 + mid * 0.30 + treble * 0.18);
+
+                // Compute Spectral Flux (real drum/clap/vocal attack detection!)
+                if (!prevFreq || prevFreq.length !== freqData.length) {
+                    prevFreq = new Float32Array(freqData.length);
+                }
+                let fluxSum = 0, weightedSum = 0, magSum = 0;
+                const maxBin = Math.min(180, freqData.length);
+                for (let i = 1; i < maxBin; i++) {
+                    const mag = freqData[i];
+                    const diffMag = mag - prevFreq[i];
+                    if (diffMag > 0) fluxSum += diffMag;
+                    prevFreq[i] = mag;
+                    weightedSum += i * mag;
+                    magSum += mag;
+                }
+                const rawFlux = fluxSum / maxBin;
+                fluxPeak = Math.max(8, rawFlux, fluxPeak * Math.pow(0.75, dt));
+                spectralFlux = Math.min(1, rawFlux / fluxPeak);
+
+                // Compute Spectral Centroid (0 = dark/heavy, 1 = bright/euphoric)
+                const rawCentroid = magSum > 1 ? (weightedSum / magSum) / maxBin : 0.4;
+                spectralCentroid += (Math.min(1, rawCentroid * 2.1) - spectralCentroid) * Math.min(1, dt * 3.5);
+
+                // Multi-timescale section windows (1.5s short vs 12s long baseline)
+                prevShortEnergy = shortEnergy;
+                shortEnergy += (energy - shortEnergy) * Math.min(1, dt * 1.1);
+                longEnergy += (energy - longEnergy) * Math.min(1, dt * 0.14);
+
+                const energyRatio = shortEnergy / Math.max(0.08, longEnergy);
+                const slope = (shortEnergy - prevShortEnergy) / Math.max(0.01, dt);
+                if ((nowMs - lastSectionChangeMs) > 2200) {
+                    let cand = 'GROOVE';
+                    if (energyRatio < 0.68 || shortEnergy < 0.18) cand = 'BREAKDOWN';
+                    else if (energyRatio > 1.24 && shortEnergy > 0.45) cand = 'CHORUS DROP';
+                    else if (slope > 0.08 && shortEnergy > 0.30) cand = 'BUILD-UP';
+                    if (cand !== songSection) {
+                        songSection = cand;
+                        lastSectionChangeMs = nowMs;
+                    }
+                }
+
+                const avg = hist.reduce((a, b) => a + b, 0) / hist.length;
+                hist.shift(); hist.push(energy);
+
+                // Trigger cue step on REAL Spectral Flux onset peak (drum kick, snare, clap, vocal punch!)
+                const onsetHit = (spectralFlux > 0.62 && energy > Math.max(0.18, avg * 1.05)) || (energy > Math.max(0.32, avg * 1.22));
+                if (onsetHit && (nowMs - lastBeatMs) > 220) {
+                    const diff = nowMs - lastBeatMs;
+                    if (diff > 260 && diff < 1100) {
+                        bpm = Math.round(bpm * 0.8 + Math.round(60000 / diff) * 0.2);
+                        bpmDisplay.textContent = bpm + ' BPM';
+                    }
+                    lastBeatMs = nowMs;
+                    sectionStep++;
+                    onBeat(Math.min(1, 0.45 + spectralFlux * 0.65));
+                }
+                return true;
+            }
+
+            if (demoActive || (ytPlaying && musicSyncMode)) {
+                lastSoundMs = nowMs;
+                const beatMs = 60000 / (demoActive ? 124 : bpm);
+                const tSec = nowMs / 1000;
+                const ph = (nowMs % beatMs) / beatMs;
+                if (nowMs - lastBeatMs >= beatMs * 0.94) { lastBeatMs = nowMs; sectionStep++; onBeat(0.65); }
+                bass = Math.pow(1 - ph, 2.2) * 0.95;
+                mid = 0.25 + 0.55 * Math.abs(Math.sin(tSec * 2.6));
+                treble = 0.15 + 0.65 * Math.pow(Math.abs(Math.sin(tSec * 5.2)), 2);
+                energy = Math.min(1, bass * 0.52 + mid * 0.3 + treble * 0.18);
+                return true;
+            }
+
+            rawTotalLevel = 0;
+            // NO sound playing: smooth decay strictly to zero (NO fake idle dancing!)
+            bass *= Math.pow(0.05, dt);
+            mid *= Math.pow(0.05, dt);
+            treble *= Math.pow(0.05, dt);
+            energy *= Math.pow(0.05, dt);
+            return false;
+        }
+
+        /* =========================================================
+           4. UI CONTROLS & 3D JOYSTICK
+        ========================================================= */
+        function openMusicPanel() {
+            document.getElementById('music-nav').classList.add('is-hidden');
+            document.getElementById('music-panel').classList.add('open');
+        }
+        function closeMusicPanel() {
+            document.getElementById('music-panel').classList.remove('open');
+            setTimeout(() => document.getElementById('music-nav').classList.remove('is-hidden'), 130);
+        }
+        function openCustomPanel() { document.getElementById('custom-panel').classList.add('open'); }
+        function closeCustomPanel() { document.getElementById('custom-panel').classList.remove('open'); }
+        document.getElementById('color-picker').addEventListener('input', e => { document.getElementById('color-preview').style.background = e.target.value; });
+        function applyCustomColor() {
+            const hex = document.getElementById('color-picker').value;
+            setManualColor(parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16));
+            closeCustomPanel();
+        }
+        function setManualColor(r, g, b) {
+            autoColor = false;
+            document.getElementById('autocolor-btn').classList.remove('active');
+            units.forEach(u => { if (u.selected) { u.color = [r, g, b]; u.targetColor = [r, g, b]; } });
+        }
+        function syncUnitButtons() {
+            units.forEach(u => document.getElementById('udot-' + u.id).classList.toggle('active', u.selected));
+            document.getElementById('grp-all').classList.toggle('active', units.every(u => u.selected));
+            ['top','left','right'].forEach(g => {
+                document.getElementById('grp-' + g).classList.toggle('active', units.filter(u => u.group === g).every(u => u.selected) && units.filter(u => u.group !== g).every(u => !u.selected));
+            });
+        }
+        function selectGroup(grp) { units.forEach(u => { u.selected = (grp === 'all') || (u.group === grp); }); syncUnitButtons(); }
+        function toggleUnit(id) {
+            const u = units[id - 1];
+            if (u.selected && units.filter(x => x.selected).length === 1) return;
+            u.selected = !u.selected; syncUnitButtons();
+        }
+        function toggleAuto() {
+            autoShow = !autoShow;
+            document.getElementById('auto-mode-btn').classList.toggle('active', autoShow);
+            document.getElementById('auto-mode-btn').textContent = autoShow ? 'AUTO: ON' : 'AUTO: OFF';
+            statusText.textContent = autoShow ? (inCenterPhase ? 'CENTER · ' + centerColorMode : ROAM_MODES[roamIdx]) : 'MANUAL';
+        }
+        function toggleMusicSync() {
+            musicSyncMode = !musicSyncMode;
+            document.getElementById('sync-btn').classList.toggle('active', musicSyncMode);
+            document.getElementById('sync-btn').textContent = musicSyncMode ? 'SYNC: ON' : 'SYNC: OFF';
+        }
+        function toggleAutoColor() { autoColor = !autoColor; document.getElementById('autocolor-btn').classList.toggle('active', autoColor); }
+        function toggleStrobeHold() { strobeHold = !strobeHold; document.getElementById('strobe-btn').classList.toggle('active', strobeHold); }
+        function toggleBlackout() { blackout = !blackout; document.getElementById('blackout-btn').classList.toggle('active', blackout); }
+        function cycleScope() {
+            scopeIdx = (scopeIdx + 1) % SCOPES.length;
+            const sc = SCOPES[scopeIdx];
+            const b = document.getElementById('scope-btn');
+            b.textContent = 'AREA: ' + sc;
+            if (sc === 'OUT' && inCenterPhase) inCenterPhase = false;
+            statusText.textContent = 'AREA: ' + sc;
+        }
+        function nextScene() { switchPhase(); }
+        function updateDiscoBtn() {
+            const b = document.getElementById('disco-btn');
+            if (discoMode === 'off') { b.textContent = 'DISCO BALL'; b.classList.remove('active'); }
+            else if (discoMode === 'some') { b.textContent = 'DISCO: 2'; b.classList.add('active'); }
+            else { b.textContent = 'DISCO: ALL'; b.classList.add('active'); }
+        }
+        function focusCenterDj() {
+            joyX = 0; joyY = 0; updateKnobVisual();
+            autoShow = true; discoMode = 'off';
+            updateDiscoBtn();
+            document.getElementById('auto-mode-btn').classList.add('active');
+            document.getElementById('auto-mode-btn').textContent = 'AUTO: ON';
+            switchPhase(true);
+        }
+        function focusDiscoBall() {
+            // Cycles OFF -> 2 lights on Disco Ball (rest dance!) -> ALL lights on Disco Ball!
+            discoMode = discoMode === 'off' ? 'some' : (discoMode === 'some' ? 'all' : 'off');
+            if (discoMode !== 'off') {
+                inCenterPhase = false;
+                autoShow = true;
+                document.getElementById('auto-mode-btn').classList.add('active');
+                document.getElementById('auto-mode-btn').textContent = 'AUTO: ON';
+            }
+            lastDiscoSwitchMs = performance.now();
+            updateDiscoBtn();
+            statusText.textContent = discoMode === 'off' ? ROAM_MODES[roamIdx] : ('DISCO: ' + discoMode.toUpperCase());
+        }
+        document.getElementById('dimmer-slider').addEventListener('input', e => { masterBright = parseFloat(e.target.value); });
+        document.getElementById('speed-slider').addEventListener('input', e => { masterSpeed = parseFloat(e.target.value); });
+        document.getElementById('spread-slider').addEventListener('input', e => { masterSpread = parseFloat(e.target.value); });
+
+        const joyPad = document.getElementById('joy-pad');
+        const joyKnob = document.getElementById('joy-knob');
+        function updateKnobVisual() {
+            const maxR = (joyPad.clientWidth / 2) - 12;
+            joyKnob.style.transform = `translate(calc(-50% + ${(joyX * maxR).toFixed(1)}px), calc(-50% + ${(joyY * maxR).toFixed(1)}px))`;
+        }
+        function setJoyFromPointer(ev) {
+            const rect = joyPad.getBoundingClientRect();
+            const dx = ev.clientX - (rect.left + rect.width / 2);
+            const dy = ev.clientY - (rect.top + rect.height / 2);
+            const maxR = rect.width / 2;
+            const d = Math.min(maxR, Math.hypot(dx, dy));
+            const a = Math.atan2(dy, dx);
+            joyX = (Math.cos(a) * d) / maxR;
+            joyY = (Math.sin(a) * d) / maxR;
+            updateKnobVisual();
+            autoShow = false;
+            document.getElementById('auto-mode-btn').classList.remove('active');
+            document.getElementById('auto-mode-btn').textContent = 'AUTO: OFF';
+            statusText.textContent = 'JOYSTICK AIM';
+            const tx = W * 0.5 + joyX * (W * 0.52);
+            const ty = H * 0.48 + joyY * (H * 0.48);
+            const tz = 0.5 - Math.abs(joyY) * 0.6;
+            units.forEach(u => { if (u.selected) { u.gx = tx; u.gy = ty; u.gz = tz; } });
+        }
+        joyPad.addEventListener('pointerdown', e => { joyActive = true; joyPad.setPointerCapture(e.pointerId); setJoyFromPointer(e); });
+        joyPad.addEventListener('pointermove', e => { if (joyActive) setJoyFromPointer(e); });
+        joyPad.addEventListener('pointerup', () => { joyActive = false; });
+        joyPad.addEventListener('pointercancel', () => { joyActive = false; });
+
+        /* =========================================================
+           4b. 9-UNIT INDIVIDUAL MULTI-TOUCH MANUAL JOYSTICK DECK
+        ========================================================= */
+        const unitLabels = ['S1·L', 'S2·L', 'S3·C', 'S4·R', 'S5·R', 'S6·LT', 'S7·LB', 'S8·RT', 'S9·RB'];
+        const manualGrid = document.getElementById('manual-9-grid');
+        const activeManualPointers = new Map(); // pointerId -> unitIndex (simultaneous multi-touch!)
+
+        function openManualDeck() {
+            document.getElementById('manual-deck').classList.add('open');
+            document.getElementById('manual-deck').setAttribute('aria-hidden', 'false');
+            autoShow = false;
+            document.getElementById('auto-mode-btn').classList.remove('active');
+            document.getElementById('auto-mode-btn').textContent = 'AUTO: OFF';
+            statusText.textContent = 'MANUAL 9-CH';
+        }
+        function closeManualDeck() {
+            document.getElementById('manual-deck').classList.remove('open');
+            document.getElementById('manual-deck').setAttribute('aria-hidden', 'true');
+            activeManualPointers.clear();
+        }
+
+        // Ordered strictly LEFT -> RIGHT matching the physical fixtures across the stage!
+        const visualOrder = [6, 5, 0, 1, 2, 3, 4, 7, 8]; // S7·LB, S6·LT, S1·L, S2·L, S3·C, S4·R, S5·R, S8·RT, S9·RB
+        visualOrder.forEach((idx) => {
+            const u = units[idx];
+            const card = document.createElement('div');
+            card.className = 'mini-joy-card';
+            const lbl = document.createElement('span');
+            lbl.className = 'mini-joy-label';
+            lbl.textContent = unitLabels[idx];
+
+            const pad = document.createElement('div');
+            pad.className = 'mini-joy-pad';
+            pad.title = 'Control Sharpi ' + u.id + ' independently';
+            const knob = document.createElement('div');
+            knob.className = 'mini-joy-knob';
+            pad.appendChild(knob);
+
+            function aimSingleFromEvent(ev) {
+                const rect = pad.getBoundingClientRect();
+                const dx = ev.clientX - (rect.left + rect.width / 2);
+                const dy = ev.clientY - (rect.top + rect.height / 2);
+                const maxR = rect.width / 2;
+                const d = Math.min(maxR, Math.hypot(dx, dy));
+                const a = Math.atan2(dy, dx);
+                const nx = (Math.cos(a) * d) / maxR;
+                const ny = (Math.sin(a) * d) / maxR;
+
+                const knobR = Math.max(8, (rect.width / 2) - 10);
+                knob.style.transform = `translate(calc(-50% + ${(nx * knobR).toFixed(1)}px), calc(-50% + ${(ny * knobR).toFixed(1)}px))`;
+
+                autoShow = false;
+                u.gx = W * 0.5 + nx * (W * 0.56);
+                u.gy = H * 0.44 + ny * (H * 0.52);
+                u.gz = 0.55 - Math.abs(ny) * 0.55;
+            }
+
+            pad.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                activeManualPointers.set(e.pointerId, idx);
+                pad.setPointerCapture(e.pointerId);
+                aimSingleFromEvent(e);
+            });
+            pad.addEventListener('pointermove', (e) => {
+                if (activeManualPointers.get(e.pointerId) === idx) {
+                    aimSingleFromEvent(e);
+                }
+            });
+            pad.addEventListener('pointerup', (e) => { activeManualPointers.delete(e.pointerId); });
+            pad.addEventListener('pointercancel', (e) => { activeManualPointers.delete(e.pointerId); });
+
+            const presetRGB = [
+                [251, 191, 36],
+                [56, 189, 248],
+                [244, 63, 94],
+                [168, 85, 247],
+                [34, 211, 120]
+            ];
+            const colorStrip = document.createElement('div');
+            colorStrip.className = 'mini-color-strip';
+
+            function applySingleColor(r, g, b) {
+                autoColor = false;
+                document.getElementById('autocolor-btn').classList.remove('active');
+                u.color = [r, g, b];
+                u.targetColor = [r, g, b];
+                knob.style.background = `radial-gradient(circle at 35% 30%, #fff 0%, rgb(${r},${g},${b}) 65%, #111 100%)`;
+            }
+
+            presetRGB.forEach(rgb => {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = 'mini-c-dot';
+                dot.style.background = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+                dot.title = 'Set Sharpi ' + u.id + ' color';
+                dot.addEventListener('click', () => applySingleColor(rgb[0], rgb[1], rgb[2]));
+                colorStrip.appendChild(dot);
+            });
+
+            const customLbl = document.createElement('label');
+            customLbl.className = 'mini-c-custom';
+            customLbl.title = 'Custom color for Sharpi ' + u.id;
+            customLbl.textContent = 'C';
+            const customInp = document.createElement('input');
+            customInp.type = 'color';
+            customInp.value = '#fbbf24';
+            customInp.addEventListener('input', (e) => {
+                const hex = e.target.value;
+                applySingleColor(
+                    parseInt(hex.slice(1, 3), 16),
+                    parseInt(hex.slice(3, 5), 16),
+                    parseInt(hex.slice(5, 7), 16)
+                );
+            });
+            customLbl.appendChild(customInp);
+            colorStrip.appendChild(customLbl);
+
+            card.appendChild(lbl);
+            card.appendChild(colorStrip);
+            card.appendChild(pad);
+            manualGrid.appendChild(card);
+        });
+
+
+        /* =========================================================
+           4c. BENGALI SHORTCUT MANUAL & LAPTOP KEYBOARD CONTROLS
+        ========================================================= */
+        function openShortcutModal() {
+            const m = document.getElementById('shortcut-modal');
+            m.style.opacity = '1';
+            m.style.visibility = 'visible';
+            m.style.pointerEvents = 'auto';
+            m.style.transform = 'translate(-50%,-50%) scale(1)';
+        }
+        function closeShortcutModal() {
+            const m = document.getElementById('shortcut-modal');
+            m.style.opacity = '0';
+            m.style.visibility = 'hidden';
+            m.style.pointerEvents = 'none';
+            m.style.transform = 'translate(-50%,-50%) scale(0.9)';
+        }
+        function toggleShortcutModal() {
+            const m = document.getElementById('shortcut-modal');
+            if (m.style.visibility === 'visible') closeShortcutModal();
+            else openShortcutModal();
+        }
+
+        let colorCycleIdx = 0;
+        document.addEventListener('keydown', (e) => {
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
+
+            const k = e.key.toLowerCase();
+            // Unit selection
+            if (k >= '1' && k <= '9') { toggleUnit(Number(k)); return; }
+            if (k === '0') { selectGroup('all'); return; }
+            if (k === 't') { selectGroup('top'); return; }
+            if (k === 'l') { selectGroup('left'); return; }
+            if (k === 'r') { selectGroup('right'); return; }
+
+            // Primary fast shortcuts
+            if (e.code === 'Space') { e.preventDefault(); toggleStrobeHold(); return; }
+            if (e.key === 'Enter') { e.preventDefault(); focusCenterDj(); return; }
+            if (k === 'a') { toggleAuto(); return; }
+            if (k === 's') { toggleMusicSync(); return; }
+            if (k === 'f') { cycleScope(); return; }
+            if (k === 'c') { focusCenterDj(); return; }
+            if (k === 'd') { focusDiscoBall(); return; }
+            if (k === 'x') { nextScene(); return; }
+            if (k === 'k') { toggleAutoColor(); return; }
+            if (k === 'b') { toggleBlackout(); return; }
+
+            // Color shortcuts (mouse-free)
+            if (k === 'q') { setManualColor(251, 191, 36); return; }
+            if (k === 'w') { setManualColor(56, 189, 248); return; }
+            if (k === 'e') { setManualColor(244, 63, 94); return; }
+            if (k === 'u') { setManualColor(168, 85, 247); return; }
+            if (k === 'g') { setManualColor(34, 211, 120); return; }
+            if (k === 'y') {
+                const c = UNIFIED_COLORS[(colorCycleIdx++) % UNIFIED_COLORS.length];
+                setManualColor(c[0], c[1], c[2]);
+                return;
+            }
+            if (k === 'v') {
+                const cp = document.getElementById('custom-panel');
+                if (cp.classList.contains('open')) closeCustomPanel(); else openCustomPanel();
+                return;
+            }
+
+            // Sliders (Brightness, Speed, Width, Audio Gain)
+            if (e.key === '[') {
+                masterBright = Math.max(0.3, Math.round((masterBright - 0.05) * 100) / 100);
+                document.getElementById('dimmer-slider').value = masterBright;
+                statusText.textContent = 'BRT ' + Math.round(masterBright * 100) + '%';
+                return;
+            }
+            if (e.key === ']') {
+                masterBright = Math.min(1, Math.round((masterBright + 0.05) * 100) / 100);
+                document.getElementById('dimmer-slider').value = masterBright;
+                statusText.textContent = 'BRT ' + Math.round(masterBright * 100) + '%';
+                return;
+            }
+            if (e.key === '-' || e.key === '_') {
+                if (e.shiftKey) {
+                    const g = Math.max(0.6, Math.round((parseFloat(sensSlider.value) - 0.1) * 10) / 10);
+                    sensSlider.value = g;
+                    statusText.textContent = 'GAIN ' + g.toFixed(1) + 'x';
+                } else {
+                    masterSpeed = Math.max(0.3, Math.round((masterSpeed - 0.1) * 10) / 10);
+                    document.getElementById('speed-slider').value = masterSpeed;
+                    statusText.textContent = 'SPD ' + masterSpeed.toFixed(1) + 'x';
+                }
+                return;
+            }
+            if (e.key === '=' || e.key === '+') {
+                if (e.shiftKey) {
+                    const g = Math.min(3.0, Math.round((parseFloat(sensSlider.value) + 0.1) * 10) / 10);
+                    sensSlider.value = g;
+                    statusText.textContent = 'GAIN ' + g.toFixed(1) + 'x';
+                } else {
+                    masterSpeed = Math.min(2.4, Math.round((masterSpeed + 0.1) * 10) / 10);
+                    document.getElementById('speed-slider').value = masterSpeed;
+                    statusText.textContent = 'SPD ' + masterSpeed.toFixed(1) + 'x';
+                }
+                return;
+            }
+            if (e.key === ',') {
+                masterSpread = Math.max(0.6, Math.round((masterSpread - 0.1) * 10) / 10);
+                document.getElementById('spread-slider').value = masterSpread;
+                statusText.textContent = 'WID ' + masterSpread.toFixed(1) + 'x';
+                return;
+            }
+            if (e.key === '.') {
+                masterSpread = Math.min(1.8, Math.round((masterSpread + 0.1) * 10) / 10);
+                document.getElementById('spread-slider').value = masterSpread;
+                statusText.textContent = 'WID ' + masterSpread.toFixed(1) + 'x';
+                return;
+            }
+
+            // Music & audio source shortcuts
+            if (k === 'i') { toggleMicAudio(); return; }
+            if (k === 'o') { toggleTabAudio(); return; }
+            if (k === 'j') { document.getElementById('local-audio-input').click(); return; }
+            if (k === 'n') { toggleDemoBeat(); return; }
+            if (k === 'z') {
+                if (activeSource === 'local') {
+                    if (localAudio.paused) localAudio.play().catch(() => {}); else localAudio.pause();
+                }
+                return;
+            }
+
+            // Panels & help
+            if (k === 'm') {
+                const md = document.getElementById('manual-deck');
+                if (md.classList.contains('open')) closeManualDeck(); else openManualDeck();
+                return;
+            }
+            if (k === 'p') {
+                const mp = document.getElementById('music-panel');
+                if (mp.classList.contains('open')) closeMusicPanel(); else openMusicPanel();
+                return;
+            }
+            if (k === 'h' || e.key === '?') { toggleShortcutModal(); return; }
+            if (e.key === 'Escape') {
+                closeShortcutModal();
+                closeCustomPanel();
+                closeManualDeck();
+                closeMusicPanel();
+                return;
+            }
+
+            // Arrow keys nudge all selected lights smoothly across the 3D stage
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                e.preventDefault();
+                autoShow = false;
+                document.getElementById('auto-mode-btn').classList.remove('active');
+                document.getElementById('auto-mode-btn').textContent = 'AUTO: OFF';
+                const step = e.shiftKey ? 80 : 38;
+                const dx = e.key === 'ArrowRight' ? step : (e.key === 'ArrowLeft' ? -step : 0);
+                const dy = e.key === 'ArrowDown' ? step : (e.key === 'ArrowUp' ? -step : 0);
+                units.forEach(u => {
+                    if (u.selected) {
+                        u.gx = Math.max(-40, Math.min(W + 40, u.gx + dx));
+                        u.gy = Math.max(-40, Math.min(H + 40, u.gy + dy));
+                    }
+                });
+                statusText.textContent = 'KEY 3D AIM';
+            }
+        });
+
+        /* =========================================================
+           5. PARTY VENUE BACKGROUND: WALL WITH X-CROSS TRUSS + FLOOR
+        ========================================================= */
+        function drawVenueBackdrop(floorY, leadColor, energyLvl) {
+            const [lr, lg, lb] = leadColor;
+
+            // 1. Concert Back Wall (Rich dark slate-burgundy wall tinted gently by active light)
+            const wallGrad = bgCtx.createLinearGradient(0, 0, 0, floorY);
+            wallGrad.addColorStop(0, '#14111d');
+            wallGrad.addColorStop(0.55, '#1e1626');
+            wallGrad.addColorStop(1, '#2a1a28');
+            bgCtx.fillStyle = wallGrad;
+            bgCtx.fillRect(0, 0, W, floorY);
+
+            // Subtle colored ambient wash on back wall
+            const wash = bgCtx.createRadialGradient(W * 0.5, floorY * 0.55, 20, W * 0.5, floorY * 0.55, W * 0.58);
+            wash.addColorStop(0, `rgba(${lr},${lg},${lb},${(0.08 + energyLvl * 0.08).toFixed(3)})`);
+            wash.addColorStop(1, 'rgba(0,0,0,0)');
+            bgCtx.fillStyle = wash;
+            bgCtx.fillRect(0, 0, W, floorY);
+
+            // Architectural Back Wall Diagonal Cross-Bracing (X-pattern party truss wall!)
+            const cols = isMobile ? 5 : 8;
+            const rows = isMobile ? 3 : 4;
+            const cellW = W / cols;
+            const cellH = floorY / rows;
+            bgCtx.strokeStyle = 'rgba(255, 232, 185, 0.065)';
+            bgCtx.lineWidth = 1.2;
+            bgCtx.beginPath();
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const x0 = c * cellW, y0 = r * cellH;
+                    bgCtx.moveTo(x0, y0);
+                    bgCtx.lineTo(x0 + cellW, y0 + cellH);
+                    bgCtx.moveTo(x0 + cellW, y0);
+                    bgCtx.lineTo(x0, y0 + cellH);
+                }
+            }
+            bgCtx.stroke();
+
+            // Subtle wall seam horizon molding
+            bgCtx.strokeStyle = 'rgba(251, 191, 36, 0.28)';
+            bgCtx.lineWidth = 2;
+            bgCtx.beginPath();
+            bgCtx.moveTo(0, floorY);
+            bgCtx.lineTo(W, floorY);
+            bgCtx.stroke();
+
+            // 2. Party Venue Dance Floor (Perspective Cross / Diamond Tiled Floor)
+            const floorGrad = bgCtx.createLinearGradient(0, floorY, 0, H);
+            floorGrad.addColorStop(0, '#221721');
+            floorGrad.addColorStop(0.35, '#171019');
+            floorGrad.addColorStop(1, '#0d090f');
+            bgCtx.fillStyle = floorGrad;
+            bgCtx.fillRect(0, floorY, W, H - floorY);
+
+            const floorH = Math.max(1, H - floorY);
+            const vpX = W * 0.5;
+            bgCtx.strokeStyle = `rgba(${lr},${lg},${lb},${(0.14 + energyLvl * 0.14).toFixed(3)})`;
+            bgCtx.lineWidth = 1;
+            bgCtx.beginPath();
+            // Perspective lines radiating outward
+            const n = isMobile ? 8 : 12;
+            for (let i = -n; i <= n; i++) {
+                bgCtx.moveTo(vpX + i * (W * 0.048), floorY);
+                bgCtx.lineTo(vpX + i * (W * 0.22), H);
+            }
+            // Horizontal perspective rows
+            for (let j = 1; j <= 5; j++) {
+                const t = j / 5;
+                const y = floorY + Math.pow(t, 1.55) * floorH;
+                bgCtx.moveTo(0, y);
+                bgCtx.lineTo(W, y);
+            }
+            bgCtx.stroke();
+
+            // Diagonal cross lines on floor tiles for authentic DJ party floor look
+            bgCtx.strokeStyle = 'rgba(254, 240, 138, 0.06)';
+            bgCtx.beginPath();
+            for (let i = -n; i < n; i++) {
+                const xTop = vpX + i * (W * 0.09);
+                const xBot = vpX + (i + 2) * (W * 0.19);
+                bgCtx.moveTo(xTop, floorY);
+                bgCtx.lineTo(xBot, H);
+                bgCtx.moveTo(vpX - i * (W * 0.09), floorY);
+                bgCtx.lineTo(vpX - (i + 2) * (W * 0.19), H);
+            }
+            bgCtx.stroke();
+        }
+
+        /* =========================================================
+           6. DENSE BEAMS + VISIBLE FOCUS TARGET SPOTS
+        ========================================================= */
+        function drawDenseBeam(x, y, tx, ty, zDepth, r, g, b, density, spreadBase) {
+            const dx = tx - x, dy = ty - y;
+            const ang = Math.atan2(dy, dx);
+            const len = Math.hypot(dx, dy);
+            const zScale = 0.78 + (zDepth + 1) * 0.22;
+            const spread = spreadBase * zScale * 0.72;
+
+            bgCtx.save();
+            bgCtx.translate(x, y);
+            bgCtx.rotate(ang - Math.PI / 2);
+
+            // Thick saturated colored beam terminating EXACTLY at its focus point (tx, ty)
+            bgCtx.globalCompositeOperation = 'source-over';
+            const gOuter = bgCtx.createLinearGradient(0, 0, 0, len);
+            gOuter.addColorStop(0, `rgba(${r},${g},${b},${Math.min(0.84, density * 0.92).toFixed(3)})`);
+            gOuter.addColorStop(0.55, `rgba(${r},${g},${b},${(density * 0.56).toFixed(3)})`);
+            gOuter.addColorStop(1, `rgba(${r},${g},${b},${(density * 0.22).toFixed(3)})`);
+            bgCtx.fillStyle = gOuter;
+            bgCtx.beginPath();
+            bgCtx.moveTo(-7, 8);
+            bgCtx.lineTo(7, 8);
+            bgCtx.lineTo(spread, len);
+            bgCtx.lineTo(-spread, len);
+            bgCtx.closePath();
+            bgCtx.fill();
+
+            // Crisp bright inner core
+            bgCtx.globalCompositeOperation = 'screen';
+            const gCore = bgCtx.createLinearGradient(0, 0, 0, len);
+            gCore.addColorStop(0, `rgba(255,255,255,${Math.min(0.75, density * 0.8).toFixed(3)})`);
+            gCore.addColorStop(0.35, `rgba(${r},${g},${b},${Math.min(0.7, density * 0.7).toFixed(3)})`);
+            gCore.addColorStop(1, `rgba(${r},${g},${b},0.12)`);
+            bgCtx.fillStyle = gCore;
+            bgCtx.beginPath();
+            bgCtx.moveTo(-3, 8);
+            bgCtx.lineTo(3, 8);
+            bgCtx.lineTo(spread * 0.28, len);
+            bgCtx.lineTo(-spread * 0.28, len);
+            bgCtx.closePath();
+            bgCtx.fill();
+
+            bgCtx.restore();
+        }
+
+        function drawFocusSpot(tx, ty, floorY, r, g, b, density) {
+            const onFloor = ty >= floorY - 6;
+            const radX = (isMobile ? 28 : 44) * masterSpread;
+            const radY = onFloor ? radX * 0.34 : radX * 0.72;
+
+            bgCtx.save();
+            bgCtx.globalCompositeOperation = 'source-over';
+            const sg = bgCtx.createRadialGradient(tx, ty, 2, tx, ty, radX);
+            sg.addColorStop(0, `rgba(255,255,255,${Math.min(0.45, density * 0.5).toFixed(2)})`);
+            sg.addColorStop(0.38, `rgba(${r},${g},${b},${Math.min(0.68, density * 0.78).toFixed(2)})`);
+            sg.addColorStop(1, `rgba(${r},${g},${b},0)`);
+            bgCtx.fillStyle = sg;
+            bgCtx.beginPath();
+            bgCtx.ellipse(tx, ty, radX, radY, 0, 0, Math.PI * 2);
+            bgCtx.fill();
+
+            // Crisp focal gobo ring so the landing spot is unmistakable
+            bgCtx.strokeStyle = `rgba(${r},${g},${b},${Math.min(0.85, density).toFixed(2)})`;
+            bgCtx.lineWidth = 1.6;
+            bgCtx.beginPath();
+            bgCtx.ellipse(tx, ty, radX * 0.52, radY * 0.52, 0, 0, Math.PI * 2);
+            bgCtx.stroke();
+            bgCtx.restore();
+        }
+
+        function drawFixtureOrigin(x, y, tx, ty, zDepth, r, g, b, selected, bright) {
+            const ang = Math.atan2(ty - y, tx - x);
+            const ri = Math.round(r), gi = Math.round(g), bi = Math.round(b);
+            // 3D foreshortening factor from target depth z (-1..+1)
+            const tilt3D = Math.max(0.58, Math.min(1.18, 0.92 + zDepth * 0.24));
+
+            fgCtx.save();
+            fgCtx.translate(x, y);
+
+            // 1. Origin volumetric flare halo
+            if (bright > 0.05) {
+                const fr = (isMobile ? 22 : 36) * tilt3D;
+                const fg = fgCtx.createRadialGradient(0, 0, 2, 0, 0, fr);
+                fg.addColorStop(0, `rgba(255,255,255,${Math.min(0.95, bright).toFixed(2)})`);
+                fg.addColorStop(0.42, `rgba(${ri},${gi},${bi},${(bright * 0.72).toFixed(2)})`);
+                fg.addColorStop(1, `rgba(${ri},${gi},${bi},0)`);
+                fgCtx.globalCompositeOperation = 'screen';
+                fgCtx.fillStyle = fg;
+                fgCtx.beginPath();
+                fgCtx.arc(0, 0, fr, 0, Math.PI * 2);
+                fgCtx.fill();
+                fgCtx.globalCompositeOperation = 'source-over';
+            }
+
+            // 2. Heavy 3D beveled clamp housing bolted onto the pandel frame
+            const baseGrad = fgCtx.createLinearGradient(-15, -7, 15, 6);
+            baseGrad.addColorStop(0, '#0f172a');
+            baseGrad.addColorStop(0.45, '#475569');
+            baseGrad.addColorStop(0.55, '#64748b');
+            baseGrad.addColorStop(1, '#090d16');
+            fgCtx.fillStyle = baseGrad;
+            fgCtx.strokeStyle = selected ? '#fbbf24' : '#92400e';
+            fgCtx.lineWidth = 1.5;
+            fgCtx.beginPath();
+            fgCtx.roundRect(-15, -7, 30, 12, 4);
+            fgCtx.fill();
+            fgCtx.stroke();
+
+            // Corner gold mounting bolts
+            fgCtx.fillStyle = '#fef08a';
+            fgCtx.beginPath();
+            fgCtx.arc(-10, -1, 1.3, 0, Math.PI * 2);
+            fgCtx.arc(10, -1, 1.3, 0, Math.PI * 2);
+            fgCtx.fill();
+
+            // 3. Rotating 3D U-Yoke Arms & Cylindrical Barrel
+            fgCtx.rotate(ang - Math.PI / 2);
+
+            // Curved metallic yoke arms with depth shade
+            fgCtx.strokeStyle = '#334155';
+            fgCtx.lineWidth = 4.2;
+            fgCtx.lineCap = 'round';
+            fgCtx.beginPath();
+            fgCtx.moveTo(-14, 0);
+            fgCtx.lineTo(-14, 15 * tilt3D);
+            fgCtx.quadraticCurveTo(0, 22 * tilt3D, 14, 15 * tilt3D);
+            fgCtx.lineTo(14, 0);
+            fgCtx.stroke();
+
+            fgCtx.strokeStyle = selected ? '#fde68a' : '#b45309';
+            fgCtx.lineWidth = 1.2;
+            fgCtx.beginPath();
+            fgCtx.moveTo(-14, 2);
+            fgCtx.lineTo(-14, 14 * tilt3D);
+            fgCtx.moveTo(14, 2);
+            fgCtx.lineTo(14, 14 * tilt3D);
+            fgCtx.stroke();
+
+            // 3D Shaded Optical Sharpi Barrel
+            const bLen = 19 * tilt3D;
+            const bodyGrad = fgCtx.createLinearGradient(-10.5, 0, 10.5, 0);
+            bodyGrad.addColorStop(0, '#020617');
+            bodyGrad.addColorStop(0.28, '#334155');
+            bodyGrad.addColorStop(0.52, '#94a3b8');
+            bodyGrad.addColorStop(0.78, '#1e293b');
+            bodyGrad.addColorStop(1, '#020617');
+            fgCtx.fillStyle = bodyGrad;
+            fgCtx.strokeStyle = selected ? '#fef08a' : '#d97706';
+            fgCtx.lineWidth = 1.1;
+            fgCtx.beginPath();
+            fgCtx.roundRect(-10.5, 1, 21, bLen, 5);
+            fgCtx.fill();
+            fgCtx.stroke();
+
+            // Heat-sink cooling ribs on barrel
+            fgCtx.strokeStyle = 'rgba(0,0,0,0.55)';
+            fgCtx.lineWidth = 1;
+            for (let k = 1; k <= 3; k++) {
+                const ky = 2 + (bLen * 0.62) * (k / 4);
+                fgCtx.beginPath();
+                fgCtx.moveTo(-8.5, ky);
+                fgCtx.lineTo(8.5, ky);
+                fgCtx.stroke();
+            }
+
+            // Gold pivot screw caps
+            fgCtx.fillStyle = '#fbbf24';
+            fgCtx.beginPath();
+            fgCtx.arc(-14, bLen * 0.55, 2.2, 0, Math.PI * 2);
+            fgCtx.arc(14, bLen * 0.55, 2.2, 0, Math.PI * 2);
+            fgCtx.fill();
+
+            // Convex 3D Fresnel Lens Collar & Multi-ring Glass Dome
+            const lensY = 1 + bLen;
+            const lensRy = 3.2 + Math.max(0, zDepth) * 2.2;
+            fgCtx.fillStyle = '#78350f';
+            fgCtx.beginPath();
+            fgCtx.ellipse(0, lensY, 10, lensRy + 1.2, 0, 0, Math.PI * 2);
+            fgCtx.fill();
+
+            fgCtx.fillStyle = bright > 0.08 ? `rgb(${ri},${gi},${bi})` : '#1e293b';
+            fgCtx.beginPath();
+            fgCtx.ellipse(0, lensY, 8.2, lensRy, 0, 0, Math.PI * 2);
+            fgCtx.fill();
+
+            if (bright > 0.1) {
+                fgCtx.fillStyle = `rgba(255,255,255,${Math.min(0.95, bright + 0.15).toFixed(2)})`;
+                fgCtx.beginPath();
+                fgCtx.ellipse(0, lensY - 0.5, 4.4, lensRy * 0.52, 0, 0, Math.PI * 2);
+                fgCtx.fill();
+            }
+            fgCtx.restore();
+        }
+
+
+        function drawDiscoBallAndSpots(discoX, discoY, discoR, archTopY, spin, hitGlow, beams) {
+            const avgCol = beams.length
+                ? [
+                    Math.round(beams.reduce((a, b) => a + b.r, 0) / beams.length),
+                    Math.round(beams.reduce((a, b) => a + b.g, 0) / beams.length),
+                    Math.round(beams.reduce((a, b) => a + b.b, 0) / beams.length)
+                ]
+                : [251, 191, 36];
+            const [cr, cg, cb] = avgCol;
+
+            // 1. Each beam hitting the Disco Ball produces its OWN colored spinning mirror dots across the venue!
+            if (beams.length && hitGlow > 0.04) {
+                bgCtx.save();
+                bgCtx.globalCompositeOperation = 'screen';
+                for (let s = 0; s < discoSpots.length; s++) {
+                    const sp = discoSpots[s];
+                    const src = beams[s % beams.length];
+                    const a = sp.lon + spin * sp.spd;
+                    const sx = W * 0.5 + Math.cos(a) * (W * 0.48);
+                    const sy = H * 0.44 + Math.sin(sp.lat + Math.sin(a * 0.5) * 0.25) * (H * 0.46);
+                    const depth = 0.5 + 0.5 * Math.sin(a);
+                    if (depth < 0.14) continue;
+                    const rad = (sp.size * (isMobile ? 1.25 : 1.85)) * (0.75 + depth * 0.85);
+                    const al = Math.min(0.9, hitGlow * Math.min(1, src.power * 1.25) * depth * (0.62 + 0.35 * Math.sin(a * 3)));
+                    bgCtx.fillStyle = `rgba(${src.r},${src.g},${src.b},${al.toFixed(2)})`;
+                    bgCtx.beginPath();
+                    bgCtx.arc(sx, sy, rad * 1.48, 0, Math.PI * 2);
+                    bgCtx.fill();
+                    bgCtx.fillStyle = `rgba(255,255,255,${(al * 0.92).toFixed(2)})`;
+                    bgCtx.beginPath();
+                    bgCtx.arc(sx, sy, rad * 0.56, 0, Math.PI * 2);
+                    bgCtx.fill();
+                }
+                bgCtx.restore();
+            }
+
+            // 2. Thin steel hanging cable from top crown
+            fgCtx.save();
+            fgCtx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
+            fgCtx.lineWidth = 1.8;
+            fgCtx.beginPath();
+            fgCtx.moveTo(discoX, archTopY);
+            fgCtx.lineTo(discoX, discoY - discoR + 2);
+            fgCtx.stroke();
+
+            // 3. Soft glow around the glass ball when beams strike it
+            if (hitGlow > 0.05) {
+                const gr = discoR * 2.5;
+                const gg = fgCtx.createRadialGradient(discoX, discoY, discoR * 0.4, discoX, discoY, gr);
+                gg.addColorStop(0, `rgba(255,255,255,${(hitGlow * 0.7).toFixed(2)})`);
+                gg.addColorStop(0.45, `rgba(${cr},${cg},${cb},${(hitGlow * 0.48).toFixed(2)})`);
+                gg.addColorStop(1, 'rgba(0,0,0,0)');
+                fgCtx.globalCompositeOperation = 'screen';
+                fgCtx.fillStyle = gg;
+                fgCtx.beginPath();
+                fgCtx.arc(discoX, discoY, gr, 0, Math.PI * 2);
+                fgCtx.fill();
+                fgCtx.globalCompositeOperation = 'source-over';
+            }
+
+            // 4. Mirror ball base sphere
+            const sg = fgCtx.createRadialGradient(discoX - discoR * 0.3, discoY - discoR * 0.3, 2, discoX, discoY, discoR);
+            sg.addColorStop(0, '#f8fafc');
+            sg.addColorStop(0.45, '#64748b');
+            sg.addColorStop(1, '#0f172a');
+            fgCtx.fillStyle = sg;
+            fgCtx.beginPath();
+            fgCtx.arc(discoX, discoY, discoR, 0, Math.PI * 2);
+            fgCtx.fill();
+
+            // 5. Rotating 3D mirror glass tiles/facets across the sphere
+            fgCtx.save();
+            fgCtx.beginPath();
+            fgCtx.arc(discoX, discoY, discoR - 0.5, 0, Math.PI * 2);
+            fgCtx.clip();
+
+            const rows = 7, cols = 14;
+            for (let r = 0; r < rows; r++) {
+                const lat = -0.82 + (r / (rows - 1)) * 1.64;
+                const yOff = Math.sin(lat) * discoR;
+                const rowRad = Math.cos(lat) * discoR;
+                const tileH = (discoR * 1.9) / rows;
+                for (let c = 0; c < cols; c++) {
+                    const lon = (c / cols) * Math.PI * 2 + spin * 0.9;
+                    const z = Math.cos(lon);
+                    if (z < 0) continue; // back-face cull
+                    const xOff = Math.sin(lon) * rowRad;
+                    const tileW = Math.max(2.2, (rowRad * 2 * Math.PI / cols) * z * 0.86);
+                    const glint = Math.pow(z, 2) * (0.45 + 0.55 * Math.abs(Math.sin(lon * 2 + r)));
+                    if (hitGlow > 0.12 && glint > 0.62) {
+                        fgCtx.fillStyle = `rgba(${cr},${cg},${cb},${(0.45 + hitGlow * 0.5).toFixed(2)})`;
+                    } else {
+                        const v = Math.round(90 + glint * 165);
+                        fgCtx.fillStyle = `rgb(${v},${v},${Math.min(255, v + 12)})`;
+                    }
+                    fgCtx.fillRect(discoX + xOff - tileW / 2, discoY + yOff - tileH / 2, tileW, tileH - 0.8);
+                }
+            }
+            fgCtx.restore();
+
+            // Crisp metallic rim ring
+            fgCtx.strokeStyle = 'rgba(255,255,255,0.45)';
+            fgCtx.lineWidth = 1;
+            fgCtx.beginPath();
+            fgCtx.arc(discoX, discoY, discoR, 0, Math.PI * 2);
+            fgCtx.stroke();
+            fgCtx.restore();
+        }
+
+        let lastFrame = performance.now();
+
+        function render(nowMs) {
+            const dt = Math.min(0.05, (nowMs - lastFrame) / 1000);
+            lastFrame = nowMs;
+            const time = nowMs / 1000;
+
+            const isLive = sampleAudio(nowMs, dt);
+            smoothEnergy += (energy - smoothEnergy) * Math.min(1, dt * 8);
+            beatPulse *= Math.pow(0.035, dt);
+
+            // Graceful concert power gate:
+            // If a song/audio source is loaded and stopped, EVERYTHING (including STRB!) smoothly shuts OFF.
+            // If NO song is selected at all, manual STRB or Joystick still works for preview testing.
+            const sourceAttached = (audioMode !== 'none' || activeSource !== 'none' || demoActive);
+            const manualOverride = (strobeHold || discoMode !== 'off') && !sourceAttached;
+            const targetPower = (!blackout && (isLive || (!autoShow && !sourceAttached) || manualOverride)) ? 1 : 0;
+            const fadeRate = targetPower > soundPower ? 10.0 : 1.75;
+            soundPower += (targetPower - soundPower) * Math.min(1, dt * fadeRate);
+            if (soundPower < 0.004) soundPower = 0;
+
+            const bp = Math.round(bass * 100), mp = Math.round(mid * 100), tp = Math.round(treble * 100);
+            bassMeter.style.width = bp + '%'; midMeter.style.width = mp + '%'; trebleMeter.style.width = tp + '%';
+            bassVal.textContent = bp + '%'; midVal.textContent = mp + '%'; trebleVal.textContent = tp + '%';
+            sigVal.textContent = Math.round(energy * 100) + '%';
+            const rv = document.getElementById('raw-val'), cv = document.getElementById('ctx-val');
+            if (rv) rv.textContent = Math.round(rawTotalLevel);
+            if (cv) {
+                const st = audioCtx ? audioCtx.state : 'off';
+                cv.textContent = st;
+                cv.className = st === 'running' ? 'text-emerald-400 cursor-pointer' : 'text-rose-400 cursor-pointer';
+            }
+            if (isLive) {
+                if (smoothEnergy > 0.65) { musicStatus.textContent = 'DROP!'; musicStatus.style.color = '#f43f5e'; }
+                else if (smoothEnergy > 0.30) { musicStatus.textContent = 'GROOVE'; musicStatus.style.color = '#fbbf24'; }
+                else { musicStatus.textContent = 'LOW'; musicStatus.style.color = '#38bdf8'; }
+            } else {
+                musicStatus.textContent = 'Sound Off'; musicStatus.style.color = '#71717a';
+            }
+
+            if (!rig) computeRig();
+            const { pos, djX, djY, floorY, gb, sx, sy, cubicAt } = rig;
+            const lead = units[0].color;
+
+            // Smart music-driven Disco Ball: sometimes 2 lights shine on it while others dance; big sparkle peaks send more!
+            if (isLive && autoShow && SCOPES[scopeIdx] !== 'OUT' && !inCenterPhase) {
+                const elapsedD = nowMs - lastDiscoSwitchMs;
+                if (discoMode === 'off' && treble > 0.58 && mid > 0.36 && elapsedD > 12000) {
+                    discoMode = (treble > 0.78 && smoothEnergy > 0.60) ? 'all' : 'some';
+                    lastDiscoSwitchMs = nowMs;
+                    updateDiscoBtn();
+                } else if (discoMode !== 'off' && elapsedD > 8500 && treble < 0.42) {
+                    discoMode = 'off';
+                    lastDiscoSwitchMs = nowMs;
+                    updateDiscoBtn();
+                }
+            } else if (!isLive && sourceAttached && discoMode !== 'off') {
+                discoMode = 'off';
+                updateDiscoBtn();
+            }
+
+            // MaestroDMX-style Song Structure Mood (BREAKDOWN / GROOVE / BUILD-UP / CHORUS DROP)
+            let songMood = 'STANDBY';
+            if (isLive) {
+                const useLiveSection = (audioMode === 'mic' || audioMode === 'tab' || (audioMode === 'local' && !localAudio.paused));
+                if (useLiveSection) {
+                    songMood = songSection === 'CHORUS DROP' ? 'DJ DROP' : (songSection === 'BREAKDOWN' ? 'CALM' : songSection);
+                } else {
+                    let candidate = 'GROOVE';
+                    if (smoothEnergy > 0.66) candidate = 'DJ DROP';
+                    else if (smoothEnergy > 0.46) candidate = 'BUILD-UP';
+                    else if (smoothEnergy < 0.22) candidate = 'CALM';
+                    if (candidate !== lockedMood && (nowMs - lastMoodSwitchMs) > 3000) {
+                        lockedMood = candidate; lastMoodSwitchMs = nowMs;
+                    }
+                    songMood = lockedMood;
+                }
+                if (!inCenterPhase && autoShow) {
+                    const feelTag = spectralCentroid > 0.56 ? 'BRIGHT' : (spectralCentroid < 0.36 ? 'DEEP' : 'WARM');
+                    statusText.textContent = songMood + ' · ' + feelTag;
+                }
+            } else if (autoShow) {
+                statusText.textContent = 'STANDBY · NO SOUND';
+            }
+
+            // Sound-Driven Sharpi Movement (When sound is OFF -> ALL 9 PARK STRAIGHT DOWN & STILL!)
+            if (autoShow) {
+                if (!isLive && !strobeHold && !(discoMode !== 'off' && !sourceAttached)) {
+                    // Sound stopped: park EVERY fixture straight down cleanly and freeze completely!
+                    units.forEach((u, i) => {
+                        u.gx = pos[i].x;
+                        u.gy = H + 40;
+                        u.gz = 0.0;
+                    });
+                } else {
+                    const scope = SCOPES[scopeIdx];
+                    const moodSpeedMul = songMood === 'DJ DROP' ? 1.4 : (songMood === 'BUILD-UP' ? 1.15 : (songMood === 'CALM' ? 0.5 : 0.92));
+                    beatPhaseAccum += dt * (bpm / 60) * masterSpeed * moodSpeedMul * (0.42 + smoothEnergy * 0.9);
+                    const slowT = beatPhaseAccum * (Math.PI * 0.5);
+                    const symX = [ -1.0, -0.5, 0.0, 0.5, 1.0, -0.85, -0.48, 0.85, 0.48 ];
+
+                    // Per-song spectral color palette (distinct for Bass-heavy vs Vocal vs Bright songs!)
+                    if (autoColor && musicSyncMode && !inCenterPhase && (nowMs - lastColorMoodMs) > 1800) {
+                        if (bassRatio > 0.46 && bass > 0.55) {
+                            lastColorMoodMs = nowMs;
+                            const bassPal = [[244, 63, 94], [251, 191, 36], [168, 85, 247]];
+                            const uc = bassPal[(unifiedColorIdx++) % bassPal.length];
+                            units.forEach(u => { u.targetColor = [uc[0], uc[1], uc[2]]; });
+                        } else if (trebleRatio > 0.38 && treble > 0.48) {
+                            lastColorMoodMs = nowMs;
+                            const trebPal = [[56, 189, 248], [255, 80, 175], [59, 130, 246]];
+                            units.forEach((u, i) => {
+                                const mc = trebPal[i % trebPal.length];
+                                u.targetColor = [mc[0], mc[1], mc[2]];
+                            });
+                        } else if (midRatio > 0.38) {
+                            lastColorMoodMs = nowMs;
+                            const vocPal = [[34, 211, 120], [56, 189, 248]];
+                            units.forEach(u => {
+                                const vc = (u.group === 'top' && u.id !== 3) ? vocPal[1] : vocPal[0];
+                                u.targetColor = [vc[0], vc[1], vc[2]];
+                            });
+                        }
+                    }
+
+                    // Compute target bounding box based on user's AREA button: FULL / IN / OUT
+                    units.forEach((u, i) => {
+                        const mx = symX[i];
+                        const isLeft = (i === 0 || i === 1 || i === 5 || i === 6);
+                        const isRight = (i === 3 || i === 4 || i === 7 || i === 8);
+
+                        // Music-driven energy multiplier keeps FULL, IN & OUT ALWAYS locked to the song!
+                        const eAmp = 0.25 + smoothEnergy * 0.75;
+                        const vAmp = 0.25 + mid * 0.75;
+                        const bAmp = 0.25 + bass * 0.75;
+
+                        if (discoMode !== 'off' && scope !== 'OUT') {
+                            const hitThisUnit = (discoMode === 'all') || (u.id === 2 || u.id === 4);
+                            if (hitThisUnit) {
+                                u.gx = rig.discoX;
+                                u.gy = rig.discoY;
+                                u.gz = 0.95;
+                                return;
+                            }
+                        }
+
+                        if (inCenterPhase && scope !== 'OUT') {
+                            u.gx = djX;
+                            u.gy = djY;
+                            u.gz = 0.85;
+                            return;
+                        }
+
+                        if (scope === 'OUT') {
+                            // OUTSIDE the pandel — driven strictly by Bass/Vocal/Treble energy!
+                            if (u.group === 'top') {
+                                u.gx = W * 0.5 + mx * (W * (0.34 + 0.24 * vAmp)) + Math.sin(slowT * 1.05 + mx) * (W * 0.14 * eAmp);
+                                u.gy = Math.max(4, gb.top - 36) + Math.sin(slowT * 0.9) * (H * 0.12 * vAmp);
+                                u.gz = 0.45 + 0.35 * treble;
+                            } else if (u.group === 'left') {
+                                u.gx = Math.max(8, gb.left * (0.6 - 0.4 * bAmp));
+                                u.gy = H * (0.22 + 0.56 * eAmp * (0.5 + 0.5 * Math.sin(slowT * 1.1 + i * 0.6)));
+                                u.gz = 0.4 + 0.4 * bass;
+                            } else {
+                                u.gx = Math.min(W - 8, gb.right + (W - gb.right) * (0.4 + 0.4 * bAmp));
+                                u.gy = H * (0.22 + 0.56 * eAmp * (0.5 + 0.5 * Math.sin(slowT * 1.1 + i * 0.6)));
+                                u.gz = 0.4 + 0.4 * bass;
+                            }
+                            return;
+                        }
+
+                        if (scope === 'IN') {
+                            // INSIDE the pandel — full 3D song-reactive diamond, wave & fan patterns!
+                            const spanX = gb.width * (0.22 + 0.18 * eAmp);
+                            const topY = gb.top + gb.height * 0.26;
+                            const botY = gb.bottom - 18;
+                            if (songMood === 'DJ DROP') {
+                                const slam = Math.sin(slowT * 1.75) * spanX;
+                                u.gx = djX + (isLeft ? slam : (isRight ? -slam : Math.sin(slowT * 0.9) * spanX * 0.35));
+                                u.gy = topY + (0.5 + 0.5 * Math.cos(slowT * 1.75)) * (botY - topY) * (0.55 + 0.45 * bAmp);
+                                u.gz = 0.4 + 0.5 * beatPulse;
+                            } else if (songMood === 'BUILD-UP') {
+                                const pull = 0.2 + 0.8 * (0.5 + 0.5 * Math.cos(slowT * 1.35));
+                                u.gx = djX + mx * spanX * pull;
+                                u.gy = topY + (0.5 + 0.5 * Math.sin(slowT * 1.35)) * (botY - topY);
+                                u.gz = 0.3 + 0.6 * (1 - pull);
+                            } else {
+                                // Smooth vocal-driven diagonal weave inside the arch
+                                const ph = slowT * 1.05 + mx * 0.9;
+                                u.gx = djX + Math.sin(ph) * spanX * (0.6 + 0.4 * vAmp);
+                                u.gy = topY + (0.5 + 0.5 * Math.cos(ph)) * (botY - topY) * (0.5 + 0.5 * bAmp);
+                                u.gz = 0.4 + 0.35 * Math.sin(ph);
+                            }
+                            return;
+                        }
+
+                        // scope === 'FULL': MaestroDMX-style Onset-Stepped & Centroid-Shaped 3D Choreography!
+                        const wideX = W * 0.54;
+                        // Bright songs (high centroid) lift higher into the ceiling/sky; deep bass songs stay low & heavy!
+                        const feelLift = (0.5 - spectralCentroid) * (H * 0.24);
+                        const stepFlip = (sectionStep % 2 === 0) ? 1 : -1;
+                        const cue4 = sectionStep % 4;
+
+                        // Real Concert Rig Layering (changes cleanly every 8 beats):
+                        // 0..4 (60%): ALL 9 move together harmoniously
+                        // 5..6 (25%): Static Anchor fixtures stand straight/locked while others sweep dynamically!
+                        // 7 (15%): Odd/Even call-and-response (one group holds pose while the other dances!)
+                        const cueLayer = Math.floor(sectionStep / 8) % 8;
+                        const isAnchorPhase = (cueLayer === 5 || cueLayer === 6);
+                        const isCallResp = (cueLayer === 7);
+
+                        if (isAnchorPhase) {
+                            // Pillar/outer fixtures stand rock-solid as crisp framing pillars while inner lights dance!
+                            const isStaticAnchor = (u.group === 'left' || u.group === 'right' || u.id === 3);
+                            if (isStaticAnchor) {
+                                u.gx = (u.group === 'left') ? gb.left + 8 : ((u.group === 'right') ? gb.right - 8 : djX);
+                                u.gy = (u.id === 3) ? H * 0.88 : (gb.bottom - 12);
+                                u.gz = 0.72;
+                                return;
+                            }
+                        } else if (isCallResp) {
+                            const oddBeat = (Math.floor(sectionStep / 2) % 2 === 0);
+                            const holdThis = oddBeat ? (u.id % 2 === 1) : (u.id % 2 === 0);
+                            if (holdThis) {
+                                u.gx = W * 0.5 + mx * (W * 0.34);
+                                u.gy = H * 0.82;
+                                u.gz = 0.65;
+                                return;
+                            }
+                        }
+
+                        if (songMood === 'CALM') {
+                            // Intimate slow breathing halo around DJ with soft vertical rise driven by vocals
+                            const breath = 0.5 + 0.5 * Math.sin(slowT * 0.55);
+                            u.gx = W * 0.5 + mx * wideX * (0.28 + 0.28 * vAmp);
+                            u.gy = Math.max(H * 0.12, Math.min(H * 0.88, djY + feelLift + (breath - 0.5) * H * 0.34));
+                            u.gz = 0.35 + breath * 0.25;
+                        } else if (songMood === 'BUILD-UP') {
+                            // Steadily pulls tighter & climbs upward toward the crown/sky before a drop!
+                            const tension = 0.25 + 0.75 * Math.min(1, shortEnergy);
+                            u.gx = W * 0.5 + mx * wideX * (1.0 - tension * 0.55) * stepFlip;
+                            u.gy = Math.max(H * 0.05, H * (0.62 - tension * 0.48) + feelLift * 0.4);
+                            u.gz = 0.25 + tension * 0.65;
+                        } else if (songMood === 'DJ DROP') {
+                            // Discrete beat-locked concert snap-poses on EVERY drum onset (not endless sine waves!)
+                            if (cue4 === 0) {
+                                // Wide Explosive V-Fan across the whole venue
+                                u.gx = W * 0.5 + mx * wideX;
+                                u.gy = Math.max(H * 0.05, Math.min(H * 0.90, H * 0.78 + feelLift));
+                                u.gz = 0.85;
+                            } else if (cue4 === 1) {
+                                // Crisp High-Angle Scissor Cross
+                                u.gx = W * 0.5 + (isLeft ? wideX * 0.88 : (isRight ? -wideX * 0.88 : 0));
+                                u.gy = Math.max(H * 0.06, H * 0.22 + feelLift * 0.3);
+                                u.gz = 0.65;
+                            } else if (cue4 === 2) {
+                                // Slam low & wide onto the dance floor
+                                u.gx = W * 0.5 + mx * wideX * 0.72 * stepFlip;
+                                u.gy = H * 0.86;
+                                u.gz = 0.9;
+                            } else {
+                                // Dramatic Sky-Split Fan
+                                u.gx = W * 0.5 + mx * wideX * 1.05;
+                                u.gy = H * 0.12;
+                                u.gz = 0.5;
+                            }
+                        } else {
+                            // GROOVE: smooth symmetrical dance guided by vocal width & centroid elevation
+                            const mode = ROAM_MODES[roamIdx];
+                            if (mode === 'SYMMETRIC FAN') {
+                                u.gx = W * 0.5 + mx * wideX * (0.48 + 0.52 * vAmp);
+                                u.gy = Math.max(H * 0.08, Math.min(H * 0.88, H * (0.46 + 0.30 * Math.cos(slowT * 1.05)) + feelLift));
+                                u.gz = 0.45 + 0.25 * beatPulse;
+                            } else if (mode === 'CRISS-CROSS') {
+                                const swing = Math.sin(slowT * 1.15) * wideX * (0.55 + 0.45 * eAmp);
+                                u.gx = W * 0.5 + (isLeft ? swing : (isRight ? -swing : 0));
+                                u.gy = Math.max(H * 0.08, Math.min(H * 0.88, H * (0.45 + 0.30 * Math.cos(slowT * 1.15)) + feelLift));
+                                u.gz = 0.5;
+                            } else if (mode === 'ARCH CURTAIN') {
+                                const yWave = 0.5 + 0.5 * Math.sin(slowT * 1.05);
+                                u.gx = W * 0.5 + mx * wideX * 0.82;
+                                u.gy = Math.max(H * 0.06, Math.min(H * 0.90, H * 0.08 + yWave * H * 0.78 + feelLift * 0.5));
+                                u.gz = 0.6 - yWave * 0.35;
+                            } else {
+                                const shift = stepFlip * (W * 0.22 * bAmp);
+                                u.gx = W * 0.5 + mx * W * 0.38 + shift;
+                                u.gy = Math.max(H * 0.10, Math.min(H * 0.88, H * 0.58 - beatPulse * H * 0.14 + feelLift));
+                                u.gz = 0.5;
+                            }
+                        }
+                    });
+                }
+            }
+
+            bgCtx.clearRect(0, 0, W, H);
+            fgCtx.clearRect(0, 0, W, H);
+
+            // 1. Party Venue Back Wall (with X cross-truss) + Tiled Floor
+            drawVenueBackdrop(floorY, lead, smoothEnergy * soundPower);
+
+            // 2. Arch Marquee Micro-LEDs (STATIC & DIM when sound is OFF!)
+            const bulbCount = isMobile ? 15 : 23;
+            for (let j = 0; j < bulbCount; j++) {
+                const t = j / (bulbCount - 1);
+                const bx = gb.left + cubicAt(t, 46, 46, 954, 954) * sx;
+                const by = gb.top + cubicAt(t, 212, 36, 36, 212) * sy;
+                if (soundPower < 0.04) {
+                    bgCtx.fillStyle = 'rgba(251,191,36,0.16)';
+                    bgCtx.beginPath();
+                    bgCtx.arc(bx, by, 2.2, 0, Math.PI * 2);
+                    bgCtx.fill();
+                } else {
+                    const ch = ((Math.floor(time * (4 + treble * 10)) + j) % 3 === 0);
+                    const mc = units[j % units.length].color;
+                    bgCtx.fillStyle = ch ? `rgb(${Math.round(mc[0])},${Math.round(mc[1])},${Math.round(mc[2])})` : `rgba(254,240,138,${(0.35 + treble * 0.45).toFixed(2)})`;
+                    bgCtx.beginPath();
+                    bgCtx.arc(bx, by, ch ? (isMobile ? 3.8 : 5) : 2.4, 0, Math.PI * 2);
+                    bgCtx.fill();
+                }
+            }
+
+            // 3. Central Focal Spotlight Target (ONLY visible when sound is active & in center phase!)
+            if (soundPower > 0.05 && inCenterPhase) {
+                const fc = units[0].color;
+                const fRad = (isMobile ? 76 : 132) * (0.92 + beatPulse * 0.16);
+                const cg = bgCtx.createRadialGradient(djX, djY, 6, djX, djY, fRad);
+                cg.addColorStop(0, `rgba(255,255,255,${(0.28 * soundPower).toFixed(2)})`);
+                cg.addColorStop(0.35, `rgba(${fc[0]},${fc[1]},${fc[2]},${(0.42 * soundPower).toFixed(2)})`);
+                cg.addColorStop(1, `rgba(${fc[0]},${fc[1]},${fc[2]},0)`);
+                bgCtx.fillStyle = cg;
+                bgCtx.beginPath();
+                bgCtx.arc(djX, djY, fRad, 0, Math.PI * 2);
+                bgCtx.fill();
+            }
+
+            // 4. Draw Dense Beams + Exact Focus Landing Spots (COMPLETELY OFF when sound is OFF!)
+            // Beat-dependent STROBE: flashes tightly with song kick/treble when music plays; steady test strobe only if no song loaded
+            let strobeMult = 1.0;
+            if (strobeHold) {
+                if (isLive) {
+                    const beatFrac = ((nowMs - lastBeatMs) / Math.max(250, 60000 / bpm)) % 1;
+                    const rate = 6 + treble * 10 + bass * 8;
+                    strobeMult = (Math.sin(beatFrac * Math.PI * 2 * rate) > 0) ? (0.65 + 0.55 * energy) : 0.06;
+                } else if (audioMode === 'none' && activeSource === 'none') {
+                    strobeMult = (Math.floor(time * 16) % 2 === 0) ? 1.0 : 0.08;
+                } else {
+                    strobeMult = 0.0;
+                }
+            }
+            const spreadBase = (isMobile ? 54 : 84) * masterSpread;
+
+            hittingBeams = [];
+            const hitTol = rig.discoR * 1.15;
+            for (let i = 0; i < units.length; i++) {
+                const u = units[i];
+                // Smooth RGB cross-fade so color transitions look like real motorized DMX color wheels!
+                const cFade = Math.min(1, dt * 4.5);
+                u.color[0] += (u.targetColor[0] - u.color[0]) * cFade;
+                u.color[1] += (u.targetColor[1] - u.color[1]) * cFade;
+                u.color[2] += (u.targetColor[2] - u.color[2]) * cFade;
+
+                // Silky DMX motor damping: responsive on joystick, smooth & musical when auto-playing, gentle glide down when off
+                const follow = Math.min(1, dt * ((joyActive || activeManualPointers.size > 0) ? 12 : (isLive ? 2.8 : 1.45)));
+                u.tx += (u.gx - u.tx) * follow;
+                u.ty += (u.gy - u.ty) * follow;
+                u.tz += (u.gz - u.tz) * follow;
+
+                const p = pos[i];
+                const [r, g, b] = u.color;
+                let dyn = 1.0;
+                if (blackout) dyn = 0;
+                else if (musicSyncMode && isLive) {
+                    // Authentic dynamic "dip-dip": drops deep (0.06) in quiet valleys, punches bright (1.15) on real peaks!
+                    if (u.group === 'top') {
+                        dyn = 0.06 + Math.pow(mid, 1.35) * 1.05 + treble * 0.24;
+                    } else {
+                        dyn = 0.05 + Math.pow(bass, 1.45) * 1.15 + beatPulse * 0.26;
+                    }
+                } else if (!autoShow || strobeHold || (discoMode !== 'off' && !sourceAttached)) {
+                    dyn = 0.88;
+                } else {
+                    dyn = 0;
+                }
+                const density = Math.min(0.84, masterBright * 0.7 * dyn * soundPower * strobeMult * (u.selected ? 1.0 : 0.46));
+                if (density > 0.025) {
+                    drawDenseBeam(p.x, p.y, u.tx, u.ty, u.tz, r, g, b, density, spreadBase);
+                    drawFocusSpot(u.tx, u.ty, floorY, r, g, b, density);
+
+                    // Strict landing check: beam tip MUST actually arrive on the glass ball (no early glow, no accidental graze!)
+                    const distToBall = Math.hypot(rig.discoX - u.tx, rig.discoY - u.ty);
+                    if (distToBall <= hitTol) {
+                        hittingBeams.push({ r: Math.round(r), g: Math.round(g), b: Math.round(b), power: Math.min(1, density * 1.35) });
+                    }
+                }
+            }
+
+            // 4b. Spin & render the Glass Disco Ball + its scattered mirror reflections across the venue!
+            discoSpin += dt * (isLive ? (0.85 + smoothEnergy * 1.45) : (hittingBeams.length ? 0.9 : 0.35));
+            const selectedCount = units.filter(u => u.selected).length || 1;
+            const manualDeckOpen = document.getElementById('manual-deck').classList.contains('open');
+            const validDiscoHit = manualDeckOpen
+                ? (hittingBeams.length >= 1)
+                : (autoShow
+                    ? (discoMode !== 'off' && hittingBeams.length >= (discoMode === 'all' ? Math.max(1, selectedCount - 1) : 1))
+                    : (hittingBeams.length >= selectedCount));
+            // Proportional intensity: 1 light = soft delicate sparkle, more lights = stronger full disco burst!
+            const countScale = Math.min(1, 0.30 + hittingBeams.length * 0.14);
+            const rawHitPower = validDiscoHit ? Math.min(1, hittingBeams.reduce((m, b) => Math.max(m, b.power), 0) * countScale) : 0;
+            discoHitGlow += (rawHitPower - discoHitGlow) * Math.min(1, dt * (rawHitPower > discoHitGlow ? 10.0 : 2.6));
+            drawDiscoBallAndSpots(rig.discoX, rig.discoY, rig.discoR, gb.top + 36 * sy, discoSpin, discoHitGlow, validDiscoHit ? hittingBeams : []);
+
+            // 5. Draw 9 Fixture Heads on the Royal Pandel Frame (Lens dark when sound is OFF!)
+            for (let i = 0; i < units.length; i++) {
+                const u = units[i], p = pos[i];
+                const lensBright = soundPower * masterBright * (0.35 + smoothEnergy * 0.65);
+                drawFixtureOrigin(p.x, p.y, u.tx, u.ty, u.tz, u.color[0], u.color[1], u.color[2], u.selected, lensBright);
+            }
+
+            // 6. Calm static rim glow on "DJ" statue when sound is OFF; pulsing on beat when ON
+            const rimA = isLive ? (0.45 + smoothEnergy * 0.5) : 0.22;
+            djStatue.style.setProperty('--rim-color', `rgba(${lead[0]},${lead[1]},${lead[2]},${rimA.toFixed(2)})`);
+            djStatue.style.transform = `scale(${(1 + (isLive ? beatPulse : 0) * (isMobile ? 0.035 : 0.065)).toFixed(3)})`;
+
+            requestAnimationFrame(render);
+        }
+
+        requestAnimationFrame(render);
+    </script>
 </body>
 </html>
