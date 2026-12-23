@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <title>Sajeeb RUN — Online Code Studio</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+  <style>
+*{box-sizing:border-box}
+:root{--bg:#0d1220;--panel:#151d2d;--panel2:#111827;--line:#273247;--text:#e8edf7;--muted:#8793a8;--cyan:#62e6d2;--blue:#6f91ff;--purple:#9a86ff}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh}
+button,select{font:inherit}
+button{cursor:pointer}
+.topbar{height:72px;background:#111827;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none;font-size:16px;font-weight:800;letter-spacing:1.2px}
+.brand b{color:var(--cyan)}
+.brand small{display:block;font-size:8px;letter-spacing:2px;color:var(--muted);font-weight:600;margin-top:3px}
+.brand-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#2bdfc3,#6c8cff);color:#0b1420;font-weight:900;font-size:16px}
+.top-actions{display:flex;align-items:center;gap:13px}.status-dot,.live-dot{width:8px;height:8px;border-radius:50%;background:#46d6a5;display:inline-block;box-shadow:0 0 10px #46d6a566}.status-label{font-size:10px;letter-spacing:1.5px;color:#91a1b7;font-weight:700}
+.icon-btn,.subtle-btn,.mini-btn{background:transparent;color:#aab6ca;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:12px}.icon-btn:hover,.subtle-btn:hover,.mini-btn:hover{color:white;border-color:#63718a}
+.run-btn{border:0;border-radius:9px;background:linear-gradient(110deg,#36d9bd,#7b91ff);color:#08131e;padding:10px 18px;font-weight:800;font-size:13px;box-shadow:0 5px 20px #46d6c52b}.run-btn:hover{filter:brightness(1.08)}.run-btn:disabled{opacity:.55;cursor:wait}
+.app-shell{max-width:1800px;margin:auto;padding:18px 22px 10px}
+.toolbar{height:58px;display:flex;align-items:center;gap:20px;padding:0 15px;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0}
+.mode-wrap{display:flex;align-items:center;gap:10px}.mode-wrap label{font-size:9px;letter-spacing:1.4px;color:var(--muted);font-weight:800}
+select{background:#202b40;color:var(--text);border:1px solid #35435b;border-radius:7px;padding:7px 28px 7px 10px;font-size:12px;outline:none}
+.file-tabs{display:flex;align-self:stretch;align-items:end;gap:4px}.file-tab{height:40px;padding:0 15px;background:transparent;border:0;border-bottom:2px solid transparent;color:#9aa7bb;font-size:12px}.file-tab.active{color:var(--cyan);border-bottom-color:var(--cyan);background:#1a2638}
+.toolbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}.run-time{font-size:11px;color:#9aa7bb;font-variant-numeric:tabular-nums}
+.workspace{height:min(76vh,850px);min-height:480px;display:grid;grid-template-columns:minmax(280px,1fr) 7px minmax(280px,1fr);background:var(--panel);border:1px solid var(--line);border-radius:0 0 12px 12px;overflow:hidden}
+.editor-panel,.preview-panel{min-width:0;display:flex;flex-direction:column;background:#101827}
+.panel-heading{height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#182235;border-bottom:1px solid var(--line);font-size:12px}
+.panel-heading>div:first-child{display:flex;align-items:center;gap:9px}.panel-heading b{font-size:12px}.muted{color:var(--muted);font-size:10px}
+.editor-tools{display:flex;gap:6px}.mini-btn{padding:5px 9px;font-size:10px}
+.editor-host{flex:1;min-height:0;overflow:hidden}.editor-host textarea{width:100%;height:100%;resize:none;background:#101827;color:#e4eaf5;border:0;outline:0;padding:18px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+.CodeMirror{height:100%;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;background:#101827;color:#e4eaf5;padding-top:10px}.CodeMirror-gutters{background:#101827;border-right:1px solid #253148}.CodeMirror-linenumber{color:#53617a}.CodeMirror-cursor{border-left:1px solid #e8edf7}
+.editor-footer,.preview-footer{height:29px;flex:0 0 29px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;background:#182235;border-top:1px solid var(--line);font-size:9px;letter-spacing:.5px;color:#8290a7}.editor-footer i,.bottom-note i{font-style:normal;color:#4b5b73;margin:0 5px}
+.splitter{background:#26334a;cursor:col-resize;position:relative;z-index:2}.splitter:after{content:"";position:absolute;left:2px;right:2px;top:45%;height:48px;border-radius:5px;background:linear-gradient(#71809a,#71809a) center/2px 24px no-repeat}.splitter:hover{background:#4e7e91}
+.preview-stage{flex:1;min-height:0;background:#f4f6fa;position:relative;overflow:hidden}.preview-stage iframe{width:100%;height:100%;border:0;background:white;display:block}.preview-icon{color:var(--cyan);font-size:16px}.preview-footer{background:#182235}.terminal{height:100%;overflow:auto;background:#0b1019;color:#d7e4f2;padding:0 16px 20px;font:13px/1.6 ui-monospace,Consolas,monospace}.terminal-top{height:40px;display:flex;align-items:center;justify-content:space-between;color:#6fe0ca;font-size:10px;letter-spacing:1px;border-bottom:1px solid #263247}.terminal-top button{background:none;border:0;color:#91a1b7;font-size:11px}.terminal pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0}.hidden{display:none!important}
+.bottom-note{display:flex;justify-content:space-between;padding:13px 3px;color:#65738a;font-size:10px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#26354a;border:1px solid #42536d;color:white;border-radius:9px;padding:10px 15px;font-size:12px;transition:.2s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
+body.vertical-layout .workspace{grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) 7px minmax(220px,1fr)}
+body.vertical-layout .splitter{cursor:row-resize}body.vertical-layout .splitter:after{top:2px;bottom:2px;left:45%;right:auto;width:48px;height:auto;background:linear-gradient(90deg,#71809a,#71809a) center/24px 2px no-repeat}
+@media(max-width:760px){
+ .topbar{height:62px;padding:0 13px}.brand{font-size:14px}.brand-mark{width:34px;height:34px}.status-label,.icon-btn span{display:none}.top-actions{gap:8px}.run-btn{padding:9px 12px}
+ .app-shell{padding:10px 8px}.toolbar{height:auto;min-height:58px;padding:9px;gap:10px;flex-wrap:wrap}.mode-wrap{gap:6px}.mode-wrap label{display:none}.toolbar-right{gap:6px}.run-time{font-size:9px}.subtle-btn{padding:7px}
+ .file-tab{height:34px;padding:0 9px;font-size:10px}.workspace{height:calc(100dvh - 205px);min-height:510px;grid-template-columns:1fr;grid-template-rows:minmax(220px,1fr) 7px minmax(220px,1fr)}
+ .splitter{cursor:row-resize}.splitter:after{top:2px;bottom:2px;left:45%;right:auto;width:48px;height:auto;background:linear-gradient(90deg,#71809a,#71809a) center/24px 2px no-repeat}
+ .panel-heading{height:42px;flex-basis:42px;padding:0 9px}.muted{display:none}.mini-btn{padding:5px 7px}.bottom-note{font-size:9px}
+ body.horizontal-layout .workspace{grid-template-columns:minmax(180px,1fr) 7px minmax(180px,1fr);grid-template-rows:1fr;height:calc(100dvh - 205px)}
+ body.horizontal-layout .splitter{cursor:col-resize}body.horizontal-layout .splitter:after{top:45%;bottom:auto;left:2px;right:2px;width:auto;height:48px;background:linear-gradient(#71809a,#71809a) center/2px 24px no-repeat}
+}
+
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Sajeeb RUN home">
+      <span class="brand-mark">&lt;/&gt;</span>
+      <span>SAJEEB <b>RUN</b><small>ONLINE CODE STUDIO</small></span>
+    </a>
+    <div class="top-actions">
+      <span class="status-dot"></span><span class="status-label">READY</span>
+      <button class="icon-btn" id="resetBtn" title="Reset current editor">↺ <span>Reset</span></button>
+      <button class="run-btn" id="runBtn"><span>▶</span> Run Code</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="toolbar">
+      <div class="mode-wrap">
+        <label for="modeSelect">WORKSPACE</label>
+        <select id="modeSelect">
+          <option value="web">HTML + CSS</option>
+          <option value="c">C PROGRAM</option>
+        </select>
+      </div>
+      <div class="file-tabs" id="webTabs">
+        <button class="file-tab active" data-file="html">▤ index.html</button>
+        <button class="file-tab" data-file="css">▧ style.css</button>
+      </div>
+      <div class="toolbar-right">
+        <span class="run-time" id="runTime">Not run yet</span>
+        <button class="subtle-btn" id="layoutBtn" title="Switch preview layout">⇄ Layout</button>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspace">
+      <section class="editor-panel">
+        <div class="panel-heading">
+          <div><span class="live-dot"></span><b id="editorTitle">index.html</b><span class="muted" id="editorHint">HTML editor</span></div>
+          <div class="editor-tools">
+            <button class="mini-btn" id="copyBtn" title="Copy code">Copy</button>
+            <button class="mini-btn" id="downloadBtn" title="Download current file">Download</button>
+          </div>
+        </div>
+        <div class="editor-host" id="webEditorHost">
+          <textarea id="webEditor" spellcheck="false"></textarea>
+        </div>
+        <div class="editor-host hidden" id="cEditorHost">
+          <textarea id="cEditor" spellcheck="false"></textarea>
+        </div>
+        <div class="editor-footer">
+          <span id="languageLabel">HTML</span>
+          <span>UTF-8 <i>•</i> Spaces: 2</span>
+        </div>
+      </section>
+
+      <div class="splitter" id="splitter" role="separator" aria-label="Resize editor and preview" tabindex="0"></div>
+
+      <section class="preview-panel">
+        <div class="panel-heading preview-heading">
+          <div><span class="preview-icon">◉</span><b id="previewTitle">Live Preview</b><span class="muted" id="previewSubtitle">Your page appears here</span></div>
+          <div class="editor-tools">
+            <button class="mini-btn" id="refreshBtn">↻ Refresh</button>
+            <button class="mini-btn" id="popoutBtn">↗ Open</button>
+          </div>
+        </div>
+        <div class="preview-stage" id="previewStage">
+          <iframe id="webPreview" title="HTML live preview" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-presentation"></iframe>
+          <div id="cOutput" class="terminal hidden">
+            <div class="terminal-top"><span>● OUTPUT</span><button id="clearOutputBtn">Clear</button></div>
+            <pre id="outputText">Run your C program to see the output here.</pre>
+          </div>
+        </div>
+        <div class="preview-footer">
+          <span id="previewState"><span class="live-dot"></span> LIVE PREVIEW</span>
+          <span id="previewSize">100% · Responsive</span>
+        </div>
+      </section>
+    </section>
+
+    <footer class="bottom-note">
+      <span>Built for learning & creating</span>
+      <span>HTML · CSS · C <i>•</i> Sajeeb RUN</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+  <script>
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const starterHTML = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My first page</title>
+</head>
+<body>
+  <main class="card">
+    <h1>Hello, Sajeeb RUN! 👋</h1>
+    <p>Edit the HTML and CSS to build your page.</p>
+    <button onclick="alert('It works!')">Click me</button>
+  </main>
+</body>
+</html>`;
+  const starterCSS = `* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center;
+  font-family: system-ui, sans-serif; color: #172033;
+  background: linear-gradient(135deg, #d9fff6, #e7eaff);
+}
+.card {
+  width: min(90%, 520px); padding: 40px; text-align: center;
+  border-radius: 22px; background: white;
+  box-shadow: 0 20px 60px #263b5b22;
+}
+h1 { color: #287c79; }
+button { border: 0; border-radius: 10px; padding: 12px 20px;
+  color: white; background: #287c79; cursor: pointer; }
+`;
+  const starterC = `#include <stdio.h>
+#include <math.h>
+#include <conio.h>
+
+int main(void) {
+    int i;
+    double number = 144.0;
+
+    printf("Welcome to Sajeeb RUN!\\n");
+    printf("Square root of %.0f = %.2f\\n", number, sqrt(number));
+
+    for (i = 1; i <= 5; i++) {
+        printf("Loop number: %d\\n", i);
+    }
+
+    printf("\\nPress Enter to finish...\\n");
+    getch();
+    return 0;
+}`;
+  let htmlCode = starterHTML, cssCode = starterCSS, cCode = starterC;
+  let activeFile = "html", mode = "web", cmHTML, cmCSS, cmC, toastTimer;
+  const webPreview = $("webPreview");
+
+  function toast(message) {
+    const node = $("toast");
+    node.textContent = message;
+    node.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove("show"), 2300);
+  }
+  function currentEditor() {
+    if (mode === "c") return cmC;
+    return activeFile === "html" ? cmHTML : cmCSS;
+  }
+  function getCurrentCode() {
+    if (mode === "c") return cCode;
+    return activeFile === "html" ? htmlCode : cssCode;
+  }
+  function setCurrentCode(value) {
+    if (mode === "c") cCode = value;
+    else if (activeFile === "html") htmlCode = value;
+    else cssCode = value;
+  }
+  function initEditors() {
+    if (!window.CodeMirror) return;
+    const common = { theme:"material-darker", lineNumbers:true, indentUnit:2, tabSize:2,
+      lineWrapping:false, autofocus:false, matchBrackets:true, viewportMargin:30 };
+    cmHTML = CodeMirror.fromTextArea($("webEditor"), {...common, mode:"htmlmixed"});
+    const cssArea = document.createElement("textarea");
+    $("webEditorHost").appendChild(cssArea);
+    cmCSS = CodeMirror.fromTextArea(cssArea, {...common, mode:"css"});
+    cmC = CodeMirror.fromTextArea($("cEditor"), {...common, mode:"text/x-csrc"});
+    cmHTML.setValue(htmlCode);
+    cmCSS.setValue(cssCode);
+    cmC.setValue(cCode);
+    cmHTML.on("change", () => { htmlCode = cmHTML.getValue(); if (mode==="web") debouncePreview(); });
+    cmCSS.on("change", () => { cssCode = cmCSS.getValue(); if (mode==="web") debouncePreview(); });
+    cmC.on("change", () => { cCode = cmC.getValue(); });
+  }
+
+  // Lightweight textarea fallback if CodeMirror CDN is unavailable.
+  function setupFallback() {
+    if (window.CodeMirror) return;
+    const host = $("webEditorHost");
+    const htmlArea = $("webEditor");
+    htmlArea.value = htmlCode;
+    htmlArea.addEventListener("input", () => { htmlCode = htmlArea.value; debouncePreview(); });
+    const cssArea = document.createElement("textarea");
+    cssArea.id = "cssFallback"; cssArea.className = "hidden";
+    cssArea.value = cssCode; host.appendChild(cssArea);
+    $("cEditor").value = cCode;
+    $("cEditor").addEventListener("input", () => cCode = $("cEditor").value);
+    $("webEditor").addEventListener("keydown", handleTab);
+    $("cEditor").addEventListener("keydown", handleTab);
+  }
+  function handleTab(e) {
+    if (e.key === "Tab") { e.preventDefault(); const el=e.target, a=el.selectionStart, b=el.selectionEnd;
+      el.value=el.value.slice(0,a)+"  "+el.value.slice(b); el.selectionStart=el.selectionEnd=a+2;
+      el.dispatchEvent(new Event("input")); }
+  }
+
+  function getHTMLDocument() {
+    let source = htmlCode;
+    const cssTag = `<style>\n${cssCode}\n</style>`;
+    if (/<\/head\s*>/i.test(source)) source = source.replace(/<\/head\s*>/i, `${cssTag}\n</head>`);
+    else source = `${cssTag}\n${source}`;
+    return source;
+  }
+  function renderPreview() {
+    if (mode !== "web") return;
+    const started = performance.now();
+    webPreview.srcdoc = getHTMLDocument();
+    $("runTime").textContent = `Rendered in ${(performance.now()-started).toFixed(2)} ms`;
+    $("previewState").innerHTML = '<span class="live-dot"></span> LIVE PREVIEW';
+  }
+  let previewTimer;
+  function debouncePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(renderPreview, 180); }
+
+  function setMode(next) {
+    mode = next;
+    $("webTabs").classList.toggle("hidden", mode !== "web");
+    $("webEditorHost").classList.toggle("hidden", mode !== "web" || !window.CodeMirror);
+    $("cEditorHost").classList.toggle("hidden", mode !== "c" || !window.CodeMirror);
+    if (!window.CodeMirror) {
+      $("webEditor").classList.toggle("hidden", mode !== "web");
+      $("cssFallback")?.classList.toggle("hidden", mode !== "web" || activeFile !== "css");
+      $("cEditor").classList.toggle("hidden", mode !== "c");
+      if (mode==="web") $("webEditor").value = activeFile==="html" ? htmlCode : cssCode;
+    }
+    $("editorTitle").textContent = mode==="c" ? "main.c" : activeFile==="html" ? "index.html" : "style.css";
+    $("editorHint").textContent = mode==="c" ? "C language editor" : `${activeFile.toUpperCase()} editor`;
+    $("languageLabel").textContent = mode==="c" ? "C" : activeFile.toUpperCase();
+    $("previewTitle").textContent = mode==="c" ? "Program Output" : "Live Preview";
+    $("previewSubtitle").textContent = mode==="c" ? "Compiler result and terminal" : "Your page appears here";
+    webPreview.classList.toggle("hidden", mode !== "web");
+    $("cOutput").classList.toggle("hidden", mode !== "c");
+    $("runBtn").innerHTML = mode==="c" ? "<span>▶</span> Compile & Run" : "<span>▶</span> Run Preview";
+    if (mode==="web") renderPreview();
+    else $("previewState").textContent = "C PROGRAM OUTPUT";
+    if (window.CodeMirror) setTimeout(() => { currentEditor()?.refresh(); }, 20);
+  }
+  function selectFile(file) {
+    if (mode !== "web" || file === activeFile) return;
+    activeFile = file;
+    document.querySelectorAll(".file-tab").forEach(b => b.classList.toggle("active", b.dataset.file===file));
+    $("editorTitle").textContent = file==="html" ? "index.html" : "style.css";
+    $("editorHint").textContent = `${file.toUpperCase()} editor`;
+    $("languageLabel").textContent = file.toUpperCase();
+    if (window.CodeMirror) {
+      cmHTML.getWrapperElement().classList.toggle("hidden", file!=="html");
+      cmCSS.getWrapperElement().classList.toggle("hidden", file!=="css");
+      (file==="html"?cmHTML:cmCSS).refresh();
+    } else {
+      $("webEditor").value = file==="html" ? htmlCode : cssCode;
+      $("cssFallback")?.classList.toggle("hidden", file!=="css");
+      $("webEditor").classList.toggle("hidden", file==="css");
+    }
+  }
+
+  async function runC() {
+    const runBtn = $("runBtn");
+    runBtn.disabled = true;
+    $("outputText").textContent = "Compiling and running…";
+    $("previewState").textContent = "RUNNING C PROGRAM";
+    const started = performance.now();
+    // This small compatibility header provides common Turbo C console helpers.
+    // It is a best-effort shim, not a full Turbo C implementation.
+    const conioHeader = `
+#ifndef SAJEEB_RUN_CONIO_H
+#define SAJEEB_RUN_CONIO_H
+#include <stdio.h>
+#include <stdlib.h>
+#ifdef _WIN32
+#include <conio.h>
+#else
+static inline int getch(void) { return getchar(); }
+static inline int getche(void) { int c=getchar(); if(c!=EOF) putchar(c); return c; }
+static inline int putch(int c) { return putchar(c); }
+static inline void clrscr(void) { printf("\\033[2J\\033[H"); }
+static inline void gotoxy(int x,int y) { printf("\\033[%d;%dH", y, x); }
+static inline int wherex(void) { return 1; }
+static inline int wherey(void) { return 1; }
+static inline void textcolor(int c) { (void)c; }
+static inline void textbackground(int c) { (void)c; }
+static inline void highvideo(void) {}
+static inline void lowvideo(void) {}
+static inline void normvideo(void) {}
+#endif
+#endif
+`;
+    try {
+      const response = await fetch("https://emkc.org/api/v2/piston/execute", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          language:"c", version:"10.2.0",
+          files:[{name:"main.c",content:cCode},{name:"conio.h",content:conioHeader}],
+          stdin:"", args:[], compile_timeout:10000, run_timeout:5000
+        })
+      });
+      if (!response.ok) throw new Error(`Compiler service returned HTTP ${response.status}`);
+      const result = await response.json();
+      const elapsed = (performance.now()-started).toFixed(0);
+      const compile = result.compile || {};
+      const run = result.run || {};
+      const output = [
+        compile.output ? `[COMPILE]\n${compile.output}` : "",
+        run.stdout ? run.stdout : "",
+        run.stderr ? `[STDERR]\n${run.stderr}` : "",
+        compile.stderr ? `[COMPILE ERROR]\n${compile.stderr}` : ""
+      ].filter(Boolean).join("\n");
+      $("outputText").textContent = output || (result.message || "Program finished with no output.");
+      $("runTime").textContent = `Completed in ${elapsed} ms`;
+      $("previewState").textContent = result.run?.code===0 ? "EXECUTION FINISHED" : "CHECK OUTPUT";
+    } catch (err) {
+      $("outputText").textContent = `Could not reach the online C compiler.\n\n${err.message}\n\nCheck your internet connection and try again. The C runner uses the public Piston API, so availability and execution limits depend on that service.`;
+      $("runTime").textContent = "Run failed";
+      $("previewState").textContent = "COMPILER UNAVAILABLE";
+    } finally {
+      runBtn.disabled = false;
+    }
+  }
+
+  $("modeSelect").addEventListener("change", e => setMode(e.target.value));
+  document.querySelectorAll(".file-tab").forEach(b => b.addEventListener("click", () => selectFile(b.dataset.file)));
+  $("runBtn").addEventListener("click", () => mode==="c" ? runC() : renderPreview());
+  $("refreshBtn").addEventListener("click", () => mode==="web" ? renderPreview() : runC());
+  $("clearOutputBtn").addEventListener("click", () => $("outputText").textContent = "");
+  $("resetBtn").addEventListener("click", () => {
+    if (mode==="c") { cCode=starterC; if(cmC) cmC.setValue(cCode); else $("cEditor").value=cCode; }
+    else if(activeFile==="html") { htmlCode=starterHTML; if(cmHTML) cmHTML.setValue(htmlCode); else $("webEditor").value=htmlCode; }
+    else { cssCode=starterCSS; if(cmCSS) cmCSS.setValue(cssCode); else $("cssFallback").value=cssCode; }
+    if(mode==="web") renderPreview();
+    toast("Current file restored to starter code");
+  });
+  $("copyBtn").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(getCurrentCode()); toast("Code copied"); }
+    catch { toast("Clipboard access unavailable in this browser"); }
+  });
+  $("downloadBtn").addEventListener("click", () => {
+    const ext = mode==="c" ? "c" : activeFile;
+    const name = mode==="c" ? "main.c" : activeFile==="html" ? "index.html" : "style.css";
+    const blob = new Blob([getCurrentCode()], {type:"text/plain;charset=utf-8"});
+    const url = URL.createObjectURL(blob), a=document.createElement("a");
+    a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url);
+  });
+  $("popoutBtn").addEventListener("click", () => {
+    if (mode!=="web") { toast("Open preview is available for HTML/CSS mode"); return; }
+    const blob = new Blob([getHTMLDocument()], {type:"text/html"});
+    const url=URL.createObjectURL(blob); window.open(url,"_blank","noopener");
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  });
+  $("layoutBtn").addEventListener("click", () => {
+    document.body.classList.toggle("vertical-layout");
+    document.body.classList.toggle("horizontal-layout");
+    toast(document.body.classList.contains("vertical-layout") ? "Vertical preview layout" : "Side-by-side layout");
+  });
+
+  // Draggable divider: horizontal on desktop, vertical on phones.
+  const splitter=$("splitter"), workspace=$("workspace");
+  let dragging=false;
+  splitter.addEventListener("pointerdown", e => { dragging=true; splitter.setPointerCapture(e.pointerId); });
+  splitter.addEventListener("pointermove", e => {
+    if(!dragging) return;
+    const rect=workspace.getBoundingClientRect();
+    const vertical=getComputedStyle(workspace).gridTemplateRows.split(" ").length>1;
+    if(vertical){
+      const ratio=Math.min(.78,Math.max(.22,(e.clientY-rect.top)/rect.height));
+      workspace.style.gridTemplateRows=`minmax(120px, ${ratio}fr) 7px minmax(120px, ${1-ratio}fr)`;
+    } else {
+      const ratio=Math.min(.78,Math.max(.22,(e.clientX-rect.left)/rect.width));
+      workspace.style.gridTemplateColumns=`minmax(180px, ${ratio}fr) 7px minmax(180px, ${1-ratio}fr)`;
+    }
+  });
+  splitter.addEventListener("pointerup",()=>dragging=false);
+  splitter.addEventListener("pointercancel",()=>dragging=false);
+
+  if (window.CodeMirror) {
+    initEditors();
+    cmCSS.getWrapperElement().classList.add("hidden");
+  } else {
+    setupFallback();
+    toast("Editor library did not load; basic editor mode enabled");
+  }
+  // Start in web mode and show initial page.
+  $("modeSelect").value="web";
+  setMode("web");
+})();
+
+  </script>
+</body>
+</html>
